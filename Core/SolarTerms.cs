@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     /// <summary>
     /// 二十四节气数据层：日期 + 该节气的注意事项/特点文案。

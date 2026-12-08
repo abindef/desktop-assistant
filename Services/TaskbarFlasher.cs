@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace BreakReminder.Services
+namespace DesktopAssistant.Services
 {
     /// <summary>任务栏闪烁，窗口不在前台时也能引起注意。</summary>
     public static class TaskbarFlasher

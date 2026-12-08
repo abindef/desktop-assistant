@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     public enum TimerPhase
     {

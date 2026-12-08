@@ -7,10 +7,10 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using BreakReminder.Core;
-using BreakReminder.Views;
+using DesktopAssistant.Core;
+using DesktopAssistant.Views;
 
-namespace BreakReminder
+namespace DesktopAssistant
 {
     public partial class MainWindow : Window
     {

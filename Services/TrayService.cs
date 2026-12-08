@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace BreakReminder.Services
+namespace DesktopAssistant.Services
 {
     /// <summary>系统托盘图标与快捷菜单。</summary>
     public sealed class TrayService : IDisposable
@@ -35,7 +35,7 @@ namespace BreakReminder.Services
             _icon = new NotifyIcon
             {
                 Icon = IconFactory.AppIcon,
-                Text = "休息提醒",
+                Text = "桌面助手",
                 Visible = true,
                 ContextMenuStrip = menu
             };

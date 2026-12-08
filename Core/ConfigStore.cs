@@ -3,7 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     public sealed class StatsData
     {
@@ -45,7 +45,7 @@ namespace BreakReminder.Core
         public StatsData Stats { get; set; } = new();
     }
 
-    /// <summary>配置与统计的本地持久化（%APPDATA%\BreakReminder\config.json，原子写入）。</summary>
+    /// <summary>配置与统计的本地持久化（%APPDATA%\DesktopAssistant\config.json，原子写入）。</summary>
     public sealed class ConfigStore
     {
         private static readonly JsonSerializerOptions JsonOptions = new()
@@ -55,7 +55,7 @@ namespace BreakReminder.Core
         };
 
         public static string DataDirectory { get; } =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BreakReminder");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DesktopAssistant");
 
         public string FilePath => Path.Combine(DataDirectory, "config.json");
 
@@ -63,7 +63,38 @@ namespace BreakReminder.Core
 
         public ConfigStore()
         {
+            MigrateLegacyData();
             Load();
+        }
+
+        /// <summary>
+        /// 从旧版「休息提醒 / BreakReminder」目录一次性迁移配置、统计与壁纸备份到新目录，
+        /// 避免更名后用户丢失既有设置。仅在新目录不存在 config.json 且旧目录存在时执行，
+        /// 全程 try/catch，迁移失败不阻塞启动。
+        /// </summary>
+        private static void MigrateLegacyData()
+        {
+            try
+            {
+                var legacy = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BreakReminder");
+                if (!Directory.Exists(legacy)) return;
+                var currentConfig = Path.Combine(DataDirectory, "config.json");
+                if (File.Exists(currentConfig)) return;
+
+                Directory.CreateDirectory(DataDirectory);
+                foreach (var file in Directory.GetFiles(legacy, "*", SearchOption.AllDirectories))
+                {
+                    var relative = Path.GetRelativePath(legacy, file);
+                    var target = Path.Combine(DataDirectory, relative);
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Copy(file, target, overwrite: false);
+                }
+            }
+            catch
+            {
+                // 迁移是兼容逻辑，失败不影响新版本启动
+            }
         }
 
         public void Load()

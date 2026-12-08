@@ -4,11 +4,11 @@ using System.Linq;
 using System.Media;
 using System.Threading;
 using System.Windows;
-using BreakReminder.Core;
-using BreakReminder.Services;
-using BreakReminder.Windows;
+using DesktopAssistant.Core;
+using DesktopAssistant.Services;
+using DesktopAssistant.Windows;
 
-namespace BreakReminder
+namespace DesktopAssistant
 {
     public partial class App : Application
     {
@@ -30,7 +30,7 @@ namespace BreakReminder
             if (shotDir == null)
             {
                 // 单实例：重复启动时直接退出，交由已运行的实例处理
-                _mutex = new Mutex(true, @"Local\BreakReminder.SingleInstance", out var isFirst);
+                _mutex = new Mutex(true, @"Local\DesktopAssistant.SingleInstance", out var isFirst);
                 if (!isFirst)
                 {
                     Shutdown();

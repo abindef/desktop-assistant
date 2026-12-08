@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using BreakReminder.Core;
+using DesktopAssistant.Core;
 
-namespace BreakReminder.Views
+namespace DesktopAssistant.Views
 {
     /// <summary>
     /// 小王子日历页面。业务状态全部在 AppState.Calendar，

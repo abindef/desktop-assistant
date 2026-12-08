@@ -1,9 +1,9 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
-using BreakReminder.Core;
+using DesktopAssistant.Core;
 
-namespace BreakReminder.Windows
+namespace DesktopAssistant.Windows
 {
     /// <summary>
     /// 桌面撕台日历：一张当日纸卡。

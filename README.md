@@ -1,9 +1,15 @@
-# 休息提醒 v2（WPF / .NET 8）
+# 桌面助手（Desktop Assistant）
 
-一个常驻托盘的 Windows 桌面休息提醒工具：按设定节奏提醒你起身休息，到点用全屏遮罩强制打断，
-并可随时暂停、重置、手动进入休息。
+一个常驻托盘的 Windows 桌面工具：**工作/休息节奏提醒** + **小王子撕台历壁纸**（含二十四节气与月历）。
+按设定节奏提醒起身休息，到点全屏遮罩强制打断；同时把当日撕台日历渲染为系统壁纸，
+休息时切换聚焦语句。所有数据本地生成，不联网。
+
+> 前身是「休息提醒 v2」。v2.1 起更名为「桌面助手」，功能不变，并新增桌面日历壁纸、
+> 节气与月历。旧版配置会在首次启动时自动迁移，设置不会丢失。
 
 ![计时页](shots/shot-timer.png)
+
+![桌面日历壁纸](shots/wallpaper-redesign-v2.png)
 
 ---
 
@@ -12,7 +18,7 @@
 ### 直接运行（推荐）
 
 ```
-break-reminder-wpf\publish\BreakReminder.exe
+publish\DesktopAssistant.exe
 ```
 
 单文件、免安装，双击即可。首次启动会在托盘常驻，主窗口居中弹出。
@@ -23,7 +29,6 @@ break-reminder-wpf\publish\BreakReminder.exe
 ### 从源码运行
 
 ```bash
-cd break-reminder-wpf
 dotnet run
 ```
 
@@ -51,7 +56,7 @@ dotnet publish -c Release -r win-x64 --self-contained false ^
 |---|---|---|
 | 计时引擎 | `Core/TimerEngine.cs` | 工作／休息两阶段状态机。以**绝对截止时刻**计时，不做逐帧累加，因此长时间运行不会漂移；时间源可注入，便于测试 |
 | 状态编排 | `Core/AppState.cs` | 把引擎状态翻译成界面可用的一切：剩余文本、圆环进度、阶段标题、主按钮文字与配色、今日统计。200 ms 心跳，对外抛 `WorkFinished` / `BreakFinished` / `WarningDue` 等事件 |
-| 配置存储 | `Core/ConfigStore.cs` | 读写 `%APPDATA%\BreakReminder\config.json`，原子写入（先写临时文件再替换），跨天自动重置统计 |
+| 配置存储 | `Core/ConfigStore.cs` | 读写 `%APPDATA%\DesktopAssistant\config.json`，原子写入（先写临时文件再替换），跨天自动重置统计 |
 | 托盘 | `Services/TrayService.cs` | 托盘图标与右键菜单：打开主界面 / 暂停计时 / 立马休息一下 / 退出；气泡提示 |
 | 全屏遮罩 | `Windows/OverlayWindow.xaml` | 覆盖全部显示器的休息界面，倒计时 + 进度条 + 跳过／结束按钮 |
 | 图标 | `Services/IconFactory.cs` | 从程序资源加载应用图标，托盘与窗口共用，资源缺失时回退系统图标 |
@@ -172,7 +177,7 @@ dotnet publish -c Release -r win-x64 --self-contained false ^
 | 节气块 | 纸卡语录下方显示「节气徽章 + 第 N 天 · 距下一节气 M 天 + 注意事项文案」，随纸卡日期变化；数据见 `Core/SolarTerms.cs` |
 
 | 跨天 | 未固定日期时跟随系统当天，0 点自动换日期与语录；固定后一直显示所选日期 |
-| 恢复 | 关闭桌面日历时自动恢复用户原壁纸；原路径存于 `%APPDATA%\BreakReminder\wallpaper\original-wallpaper.txt` |
+| 恢复 | 关闭桌面日历时自动恢复用户原壁纸；原路径存于 `%APPDATA%\DesktopAssistant\wallpaper\original-wallpaper.txt` |
 
 **一键定位（日历页顶部）**
 
@@ -344,8 +349,8 @@ dotnet publish -c Release -r win-x64 --self-contained false ^
 
 ## 5. 数据与隐私
 
-- 配置与统计只写本地：`%APPDATA%\BreakReminder\config.json`。删掉即恢复出厂设置。
-- 异常日志：`%APPDATA%\BreakReminder\error.log`（仅在出错时写入）。
+- 配置与统计只写本地：`%APPDATA%\DesktopAssistant\config.json`。删掉即恢复出厂设置。
+- 异常日志：`%APPDATA%\DesktopAssistant\error.log`（仅在出错时写入）。
 - 程序**不访问网络**，不采集、不上传任何数据。
 - 单实例运行：重复启动会直接退出，交由已在运行的实例处理。
 
@@ -372,23 +377,35 @@ dotnet build -t:Rebuild       # 图标在编译期嵌入，必须 Rebuild
 ### 目录结构
 
 ```
-BreakReminder.csproj        项目文件（图标、清单、版本号）
+DesktopAssistant.csproj     项目文件（图标、清单、版本号、应用名）
 app.manifest                PerMonitorV2 DPI 感知 + 长路径支持
 Themes/Theme.xaml           设计令牌：颜色、字体、圆角、阴影、控件样式
-Core/                       TimerEngine、AppState、ConfigStore、RelayCommand
+Core/
+  TimerEngine.cs            工作/休息两阶段计时引擎
+  AppState.cs               全局状态编排与 200ms 心跳
+  ConfigStore.cs            配置与统计的本地持久化（含旧版数据迁移）
+  LittlePrinceCalendar.cs   日期→语录的确定性映射
+  SolarTerms.cs             二十四节气时间线与注意事项
+  CalendarState.cs          日历页选中日与月历网格
+  WallpaperState.cs         桌面壁纸的数据源与刷新通知
+  RelayCommand.cs           MVVM 命令
 Controls/NumberBox          带步进按钮的数字输入框
 Views/HomeView              计时页
+Views/CalendarView          日历页
 Views/SettingsView          设置页
 Windows/OverlayWindow       全屏休息遮罩
-Services/                   托盘、图标、任务栏闪烁
+Windows/WallpaperWindow     桌面壁纸的离屏渲染源
+Services/                   托盘、图标、任务栏闪烁、锁屏检测、系统壁纸与渲染
 Dev/ShotMode.cs             页面截图（--shot）
+assets/app.ico|png          应用图标
 tools/make_icon.py          图标生成器
+shots/                      README 配图
 ```
 
 ### 截图模式
 
 ```bash
-BreakReminder.exe --shot shots
+DesktopAssistant.exe --shot shots
 ```
 
 用 WPF 自身的渲染管线（`RenderTargetBitmap`）把四个页面输出为 PNG，

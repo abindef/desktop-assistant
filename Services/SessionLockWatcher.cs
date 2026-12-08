@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
-namespace BreakReminder.Services
+namespace DesktopAssistant.Services
 {
     /// <summary>
     /// 跟踪当前会话是否处于锁屏（Win+L、登录界面、UAC 安全桌面、屏保触发锁屏）。

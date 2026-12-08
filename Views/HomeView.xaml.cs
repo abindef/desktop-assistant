@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace BreakReminder.Views
+namespace DesktopAssistant.Views
 {
     public partial class HomeView : UserControl
     {

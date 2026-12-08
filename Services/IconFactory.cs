@@ -1,7 +1,7 @@
 using System;
 using System.Drawing;
 
-namespace BreakReminder.Services
+namespace DesktopAssistant.Services
 {
     /// <summary>从嵌入资源读取应用图标（由 tools/make_icon.py 生成）。</summary>
     public static class IconFactory

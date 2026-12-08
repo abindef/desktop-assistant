@@ -1,7 +1,7 @@
 using System;
 using System.Windows.Input;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     public sealed class RelayCommand : ICommand
     {

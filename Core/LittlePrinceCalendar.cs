@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     /// <summary>
     /// 《小王子》日历的数据层：固定范围、固定种子、确定性映射。

@@ -2,9 +2,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using BreakReminder.Core;
+using DesktopAssistant.Core;
 
-namespace BreakReminder.Views
+namespace DesktopAssistant.Views
 {
     public partial class SettingsView : UserControl
     {

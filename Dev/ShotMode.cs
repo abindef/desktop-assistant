@@ -4,10 +4,10 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using BreakReminder.Core;
-using BreakReminder.Windows;
+using DesktopAssistant.Core;
+using DesktopAssistant.Windows;
 
-namespace BreakReminder.Dev
+namespace DesktopAssistant.Dev
 {
     /// <summary>
     /// 开发期截图模式：以 <c>--shot &lt;目录&gt;</c> 启动时，依次把各页面渲染成 PNG 后退出。

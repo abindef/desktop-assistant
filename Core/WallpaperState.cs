@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     /// <summary>
     /// 桌面撕台日历的状态源：默认跟随系统当天，也可由日历页「一键设为壁纸」固定到某一天。

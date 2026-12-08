@@ -3,10 +3,10 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows.Media;
 using System.Windows.Threading;
-using BreakReminder.Services;
+using DesktopAssistant.Services;
 using Microsoft.Win32;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     /// <summary>
     /// 界面状态与业务编排：计时、配置、统计、遮罩之间的唯一数据源。
@@ -15,7 +15,7 @@ namespace BreakReminder.Core
     public sealed class AppState : INotifyPropertyChanged
     {
         private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        private const string RunValueName = "BreakReminder";
+        private const string RunValueName = "DesktopAssistant";
         private const double RingDiameter = 216;
         private const double RingStroke = 13;
 

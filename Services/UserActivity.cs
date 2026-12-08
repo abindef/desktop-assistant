@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace BreakReminder.Services
+namespace DesktopAssistant.Services
 {
     /// <summary>
     /// 键鼠活动检测与工作站锁定。

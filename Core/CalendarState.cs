@@ -2,7 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 
-namespace BreakReminder.Core
+namespace DesktopAssistant.Core
 {
     /// <summary>月历网格中的一格。</summary>
     public sealed class CalendarCell

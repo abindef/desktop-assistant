@@ -2,9 +2,9 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media.Animation;
-using BreakReminder.Core;
+using DesktopAssistant.Core;
 
-namespace BreakReminder.Windows
+namespace DesktopAssistant.Windows
 {
     /// <summary>休息遮罩：覆盖全部显示器，展示倒计时与休息进度。</summary>
     public partial class OverlayWindow : Window

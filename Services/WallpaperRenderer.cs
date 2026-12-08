@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace BreakReminder.Services
+namespace DesktopAssistant.Services
 {
     /// <summary>
     /// 把日历窗口离屏渲染成物理分辨率位图，设为系统桌面壁纸。

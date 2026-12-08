@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace BreakReminder.Controls
+namespace DesktopAssistant.Controls
 {
     /// <summary>
     /// 数字输入框：支持键盘输入、上下键与步进按钮，值始终被约束在 [Minimum, Maximum]。

@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
-using BreakReminder.Core;
+using DesktopAssistant.Core;
 
-namespace BreakReminder.Services
+namespace DesktopAssistant.Services
 {
     /// <summary>
     /// 通过 Windows 官方系统壁纸 API 设置桌面背景。
@@ -22,7 +22,7 @@ namespace BreakReminder.Services
         private const uint SPIF_UPDATEINIFILE = 0x01;
         private const uint SPIF_SENDCHANGE = 0x02;
 
-        /// <summary>壁纸位图存放目录：%APPDATA%\BreakReminder\wallpaper。</summary>
+        /// <summary>壁纸位图存放目录：%APPDATA%\DesktopAssistant\wallpaper。</summary>
         public static string WallpaperDirectory { get; } =
             Path.Combine(ConfigStore.DataDirectory, "wallpaper");
 
