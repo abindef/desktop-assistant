@@ -184,6 +184,7 @@ namespace DesktopAssistant.Core
         public string YearText => $"{_date.Year}";
         public string MonthText => $"{_date.Month:00} 月";
         public string DayText => $"{_date.Day:00}";
+        public string LunarText => LittlePrinceCalendar.LunarText(_date);
         public string WeekdayText => LittlePrinceCalendar.Weekday(_date);
         public string DayOfYearText => $"{_date.Year} 年第 {_date.DayOfYear} 天";
 
@@ -316,6 +317,7 @@ namespace DesktopAssistant.Core
             OnPropertyChanged(nameof(YearText));
             OnPropertyChanged(nameof(MonthText));
             OnPropertyChanged(nameof(DayText));
+            OnPropertyChanged(nameof(LunarText));
             OnPropertyChanged(nameof(WeekdayText));
             OnPropertyChanged(nameof(DayOfYearText));
             OnPropertyChanged(nameof(QuoteText));

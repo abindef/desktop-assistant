@@ -273,7 +273,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Grid>
-                                        <!-- 今天：朱红实心底；选中：金色柔底；两者不叠加，今天优先 -->
+                                        <!-- 今天：淡玫瑰底；选中：金色柔底；两者不叠加，今天优先 -->
                                         <Border x:Name="dayBg" Width="42" Height="30" CornerRadius="8"
                                                 Background="Transparent" HorizontalAlignment="Center"
                                                 VerticalAlignment="Top" Margin="0,0,0,0">
@@ -367,6 +367,10 @@
                                        LineHeight="104" LineStackingStrategy="BlockLineHeight" />
                             <TextBlock Text="{Binding Wallpaper.WeekdayText}" FontSize="18"
                                        Foreground="{StaticResource W.Muted}" Margin="18,0,0,0"
+                                       LineHeight="104" LineStackingStrategy="BlockLineHeight" />
+                            <!-- 农历：丙午年·十月三十，全中文表述；与公历年月同为金色衬线体，共用 104px 行盒保证基线一致 -->
+                            <TextBlock Text="{Binding Wallpaper.LunarText}" FontFamily="{StaticResource W.Serif}"
+                                       FontSize="19" Foreground="{StaticResource W.Gold}" Margin="18,0,0,0"
                                        LineHeight="104" LineStackingStrategy="BlockLineHeight" />
                         </StackPanel>
 

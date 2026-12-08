@@ -189,6 +189,10 @@
                         <TextBlock Text="{Binding Calendar.WeekdayText}" FontSize="13"
                                    Foreground="{StaticResource Cal.Muted}" Margin="12,0,0,4"
                                    VerticalAlignment="Center" />
+                        <!-- 农历：丙午年·十月三十，全中文表述；与公历年月同为金色衬线体，构成一组 -->
+                        <TextBlock Text="{Binding Calendar.LunarText}" FontFamily="{StaticResource Cal.Serif}"
+                                   FontSize="12.5" Foreground="{StaticResource Cal.Gold}"
+                                   Margin="12,0,0,4" VerticalAlignment="Center" />
                     </StackPanel>
 
                     <!-- 金线 -->

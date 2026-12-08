@@ -55,6 +55,9 @@ namespace DesktopAssistant.Core
         public static string RandomQuoteFor(DateTime date, int round, string? exclude = null, string? exclude2 = null) =>
             QuoteLibrary.RandomFor(date, round, exclude, exclude2);
 
+        /// <summary>农历日期「丙午年·十月三十」，数据来自 .NET 内置农历日历。</summary>
+        public static string LunarText(DateTime date) => LunarDate.Text(date);
+
         /// <summary>中文星期。</summary>
         public static string Weekday(DateTime date) => date.DayOfWeek switch
         {
