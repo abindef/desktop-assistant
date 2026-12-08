@@ -85,6 +85,7 @@ namespace DesktopAssistant.Core
 
             Calendar = new CalendarState();      // 小王子日历：2026-12 ~ 2027-12（独立视图状态）
             Wallpaper = new WallpaperState(_store);   // 桌面撕台日历（被动视图状态）
+            BreakQuote = new BreakQuoteState();       // 休息页随机金句（进入休息取一句）
             Calendar.PinRequested += date => Wallpaper.Pin(date);
 
             ToggleRunCommand = new RelayCommand(ToggleRun);
@@ -113,6 +114,12 @@ namespace DesktopAssistant.Core
 
         /// <summary>桌面撕台日历壁纸的状态入口。</summary>
         public WallpaperState Wallpaper { get; }
+
+        /// <summary>休息页随机金句的状态入口，视图用 {Binding BreakQuote.X} 访问。</summary>
+        public BreakQuoteState BreakQuote { get; }
+
+        /// <summary>首页插画：专注/休息两种情境，随阶段切换。</summary>
+        public string HomeIllustrationKey => IsBreak ? "Ill.PrinceRose" : "Ill.FoxWheat";
 
         // ---------------------------------------------------------- 命令
         public RelayCommand ToggleRunCommand { get; }
@@ -191,6 +198,8 @@ namespace DesktopAssistant.Core
             // 休息态在心跳里统一同步，覆盖自然结束/跳过/延后/重置所有路径
             SyncWallpaperBreak();
             Wallpaper.Tick(now);
+            // 休息页金句：仅在实际休息且未免打扰时展示，与壁纸聚焦态同一判定
+            BreakQuote.IsBreak = _engine.Phase == TimerPhase.Break && !IsDoNotDisturb;
 
             var sec = (int)Math.Ceiling(_engine.Remaining);
             if (sec != _lastSecond)
@@ -673,6 +682,7 @@ namespace DesktopAssistant.Core
             OnPropertyChanged(nameof(RingDash));
             OnPropertyChanged(nameof(IsRunning));
             OnPropertyChanged(nameof(IsBreak));
+            OnPropertyChanged(nameof(HomeIllustrationKey));
             OnPropertyChanged(nameof(IsWarning));
             OnPropertyChanged(nameof(PhaseTitle));
             OnPropertyChanged(nameof(PhaseSubtitle));

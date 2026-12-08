@@ -175,6 +175,9 @@ namespace DesktopAssistant.Core
         /// <summary>纸卡显示的日期恰好是系统今天时才显示「今天」徽章。</summary>
         public bool IsToday => _date.Date == DateTime.Today;
 
+        /// <summary>按日期确定性选择的插画资源键，随日期变化轮换。</summary>
+        public string IllustrationKey => IllustrationPicker.ForDate(_date);
+
         /// <summary>静态态用「当日对应句」，休息聚焦态用「派生随机句」。</summary>
         public string QuoteText => IsFocusActive
             ? LittlePrinceCalendar.RandomQuoteFor(_date, _round)
@@ -227,6 +230,7 @@ namespace DesktopAssistant.Core
             OnPropertyChanged(nameof(DayOfYearText));
             OnPropertyChanged(nameof(QuoteText));
             OnPropertyChanged(nameof(IsToday));
+            OnPropertyChanged(nameof(IllustrationKey));
             OnPropertyChanged(nameof(TermName));
             OnPropertyChanged(nameof(TermDayText));
             OnPropertyChanged(nameof(TermCountdownText));

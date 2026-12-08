@@ -157,7 +157,42 @@
                 </Border>
             </Border>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,34,0,0">
+            <!-- 休息金句：从金句库随机取句，可换一句 -->
+            <Border HorizontalAlignment="Center" Margin="0,22,0,0" Padding="0,0"
+                    MaxWidth="480" MinHeight="118">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding BreakQuote.HasQuote}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!-- 小王子插画 -->
+                    <ContentControl Width="150" Height="90" VerticalAlignment="Center"
+                                    ContentTemplate="{StaticResource Ill.PrinceRose}" Margin="0,0,8,0" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="——《小王子》" FontFamily="{StaticResource FF.Base}"
+                                   FontSize="11" Foreground="#FF6B7A94" HorizontalAlignment="Right"
+                                   Margin="0,0,4,6" />
+                        <TextBlock Text="{Binding BreakQuote.Quote}" FontFamily="{StaticResource FF.Base}"
+                                   FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="#FFE2E8F0" Margin="0,0,0,6" />
+                        <Button Content="换一句 ↻" Command="{Binding BreakQuote.NextCommand}"
+                                Style="{StaticResource Overlay.Link}" HorizontalAlignment="Center"
+                                Padding="12,4" FontSize="12" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
                 <Button Style="{StaticResource Overlay.Ghost}" Margin="0,0,12,0" Click="OnDefer"
                         Content="5 分钟后再提醒"
                         ToolTip="收起遮罩，5 分钟后再叫你休息（计时先停住）" />

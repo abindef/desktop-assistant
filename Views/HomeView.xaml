@@ -41,6 +41,11 @@
                 </Grid>
             </Viewbox>
 
+            <!-- 情境插画：专注时狐狸与麦田，休息时小王子与玫瑰 -->
+            <ContentControl Width="150" Height="58" HorizontalAlignment="Center"
+                            Margin="0,14,0,-6" Opacity="0.92"
+                            Style="{StaticResource Ill.Host}" Tag="{Binding HomeIllustrationKey}" />
+
             <Grid Margin="0,26,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

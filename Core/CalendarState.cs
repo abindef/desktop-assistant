@@ -79,6 +79,9 @@ namespace DesktopAssistant.Core
         public string WeekdayText => LittlePrinceCalendar.Weekday(_selectedDate);
         public string QuoteText => LittlePrinceCalendar.QuoteFor(_selectedDate);
         public string DayOfYearText => $"{_selectedDate.Year} 年第 {_selectedDate.DayOfYear} 天";
+
+        /// <summary>按日期确定性选择的插画资源键，同一天恒定、跨天轮换。</summary>
+        public string IllustrationKey => IllustrationPicker.ForDate(_selectedDate);
         public string MonthLabel => $"{_displayMonth.Year} 年 {_displayMonth.Month:00} 月";
         public bool IsToday => _selectedDate.Date == DateTime.Today;
         public string TodayBadge => IsToday ? "今天" : string.Empty;
@@ -172,6 +175,7 @@ namespace DesktopAssistant.Core
             OnPropertyChanged(nameof(WeekdayText));
             OnPropertyChanged(nameof(QuoteText));
             OnPropertyChanged(nameof(DayOfYearText));
+            OnPropertyChanged(nameof(IllustrationKey));
             OnPropertyChanged(nameof(MonthLabel));
             OnPropertyChanged(nameof(IsToday));
             OnPropertyChanged(nameof(TodayBadge));

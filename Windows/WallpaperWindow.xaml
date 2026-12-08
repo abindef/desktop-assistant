@@ -321,25 +321,10 @@
                             <TextBlock Text="—— 《小王子》" FontFamily="{StaticResource W.Serif}"
                                        FontSize="14" Foreground="{StaticResource W.Muted}"
                                        VerticalAlignment="Bottom" />
-                            <Viewbox Width="120" Height="72" HorizontalAlignment="Right">
-                                <Canvas Width="200" Height="120">
-                                    <Ellipse Canvas.Left="12" Canvas.Top="82" Width="116" Height="28"
-                                             Fill="#FFE2D5E9" />
-                                    <Path Data="M16,94 Q54,106 92,94" Stroke="#FF8D7AA8" StrokeThickness="1.4"
-                                          Fill="Transparent" />
-                                    <Ellipse Canvas.Left="44" Canvas.Top="40" Width="16" Height="16"
-                                             Fill="#FFF4DCBB" />
-                                    <Path Data="M42,38 Q44,26 52,26 Q60,26 62,38 L58,34 L55,37 L52,32 L48,37 L45,34 Z"
-                                          Fill="#FFE8C25C" />
-                                    <Path Data="M44,56 Q52,61 60,56 L64,80 Q52,85 40,80 Z" Fill="#FF7FA58A" />
-                                    <Path Data="M45,61 Q52,65 59,61 L60,66 Q52,70 44,66 Z" Fill="#FFB56E69" />
-                                    <Path Data="M44,80 l-1,8 m17,-8 1,8" Stroke="#FF4D5A63" StrokeThickness="2.4" />
-                                    <Path Data="M152,96 q-3,-20 2,-32" Stroke="#FF6F8F7C" StrokeThickness="1.8"
-                                          Fill="Transparent" />
-                                    <Path Data="M154,64 q-10,-9 -2,-15 8,5 2,15 m0,0 q9,-9 2,-15 -8,5 -2,15"
-                                          Fill="#FFC2706B" />
-                                </Canvas>
-                            </Viewbox>
+                            <!-- 插画：按日期确定性轮换 6 幅，风格统一 -->
+                            <ContentControl Width="132" Height="80" HorizontalAlignment="Right"
+                                            Style="{StaticResource Ill.Host}"
+                                            Tag="{Binding Wallpaper.IllustrationKey}" />
                         </Grid>
 
                         <!-- 页脚 -->

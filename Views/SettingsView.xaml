@@ -22,6 +22,11 @@
                   Padding="0,0,4,0" Focusable="False">
         <StackPanel>
 
+            <!-- 页头插画：小王子与玫瑰 -->
+            <ContentControl Width="200" Height="76" HorizontalAlignment="Center"
+                            Margin="0,0,0,12" Style="{StaticResource Ill.Host}"
+                            Tag="Ill.PrinceRose" />
+
             <!-- 节奏 -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -155,7 +160,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="休息时聚焦句子" Style="{StaticResource RowTitle}" />
-                            <TextBlock Text="休息期间放大语录，每 20 秒换一句，结束后恢复日历"
+                            <TextBlock Text="休息期间放大语录，每次休息换一句，结束后恢复日历"
                                        Style="{StaticResource RowHint}" />
                         </StackPanel>
                         <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
