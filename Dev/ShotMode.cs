@@ -47,6 +47,10 @@ namespace DesktopAssistant.Dev
                 await Task.Delay(520);                       // 等页面切换动画结束
                 Save(main, Path.Combine(dir, "shot-settings.png"));
 
+                main.ShowCalendarPage();
+                await Task.Delay(520);
+                Save(main, Path.Combine(dir, "shot-calendar.png"));
+
                 // 进入休息 → 遮罩
                 main.ShowTimerPage();
                 state.ToggleModeCommand.Execute(null);

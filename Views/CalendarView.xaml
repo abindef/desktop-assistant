@@ -17,8 +17,12 @@
         <FontFamily x:Key="Cal.Serif">Songti SC, STSong, SimSun, serif</FontFamily>
 
         <Style x:Key="Cal.Day" TargetType="Button">
-            <Setter Property="Width" Value="38" />
-            <Setter Property="Height" Value="30" />
+            <!-- 显式 Width + 默认 Stretch 在 UniformGrid 里会退化为左对齐，
+                 必须显式 Center，才能让日期与居中的星期表头对齐 -->
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{StaticResource B.Text}" />
             <Setter Property="BorderThickness" Value="0" />
@@ -71,7 +75,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                  Padding="0,0,4,0" Focusable="False">
+                  Padding="0,0,0,0" Focusable="False">
         <StackPanel>
 
             <!-- 标题 -->
@@ -218,49 +222,58 @@
                 </Grid>
             </Border>
 
-            <!-- 月历标题 -->
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Button Content="‹" Style="{StaticResource Cal.MonthButton}"
-                        Command="{Binding Calendar.PrevMonthCommand}" ToolTip="上个月" />
-                <TextBlock Grid.Column="1" Text="{Binding Calendar.MonthLabel}"
-                           FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource B.Text}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Button Grid.Column="2" Content="›" Style="{StaticResource Cal.MonthButton}"
-                        Command="{Binding Calendar.NextMonthCommand}" ToolTip="下个月" />
-            </Grid>
+            <!-- 月历容器：固定 336px 宽（7 列 × 48px），左右内边距对称 8px，整体水平居中。
+                 标题、星期表头、日期网格共用同一宽度，保证列中心严格对齐。 -->
+            <Border Width="336" Padding="8,0" HorizontalAlignment="Center" Margin="0,12,0,0">
+                <StackPanel>
 
-            <!-- 星期表头 -->
-            <UniformGrid Columns="7" Margin="0,8,0,2">
-                <TextBlock Text="一" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
-                <TextBlock Text="二" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
-                <TextBlock Text="三" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
-                <TextBlock Text="四" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
-                <TextBlock Text="五" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
-                <TextBlock Text="六" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
-                <TextBlock Text="日" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
-            </UniformGrid>
+                    <!-- 月历标题：左右箭头等宽，标题真正居中 -->
+                    <Grid Height="28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="28" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="28" />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="‹" Style="{StaticResource Cal.MonthButton}"
+                                HorizontalAlignment="Left"
+                                Command="{Binding Calendar.PrevMonthCommand}" ToolTip="上个月" />
+                        <TextBlock Grid.Column="1" Text="{Binding Calendar.MonthLabel}"
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource B.Text}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Content="›" Style="{StaticResource Cal.MonthButton}"
+                                HorizontalAlignment="Right"
+                                Command="{Binding Calendar.NextMonthCommand}" ToolTip="下个月" />
+                    </Grid>
 
-            <!-- 日期网格 -->
-            <ItemsControl ItemsSource="{Binding Calendar.Cells}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="7" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Button Style="{StaticResource Cal.Day}" Content="{Binding Text}"
-                                Command="{Binding DataContext.Calendar.SelectDayCommand,
-                                          RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding Day}" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                    <!-- 星期表头：7 列均分，列宽 48 = (336 - 8×2) / 7 -->
+                    <UniformGrid Columns="7" Margin="0,8,0,2">
+                        <TextBlock Text="一" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                        <TextBlock Text="二" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                        <TextBlock Text="三" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                        <TextBlock Text="四" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                        <TextBlock Text="五" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                        <TextBlock Text="六" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                        <TextBlock Text="日" Style="{StaticResource T.Caption}" HorizontalAlignment="Center" />
+                    </UniformGrid>
+
+                    <!-- 日期网格：与表头同宽同列，每格按钮居中 -->
+                    <ItemsControl ItemsSource="{Binding Calendar.Cells}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="7" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Cal.Day}" Content="{Binding Text}"
+                                        Command="{Binding DataContext.Calendar.SelectDayCommand,
+                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Day}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
 
             <!-- 操作 -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">

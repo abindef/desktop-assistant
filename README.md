@@ -157,6 +157,13 @@ dotnet publish -c Release -r win-x64 --self-contained false ^
 | PageUp / PageDown | 上一月 / 下一月 |
 | 点小月历某一天 | 直接跳到该日，日期被选中并高亮 |
 | 月历标题两侧 ‹ › | 翻月 |
+
+![日历页](shots/shot-calendar.png)
+
+**月历对齐规范**：月历区固定 336px 宽（7 列 × 48px）、左右内边距对称 8px、整体水平居中；
+标题、星期表头、日期网格共用同一组列中心，逐列严格对齐。
+日期按钮显式 `HorizontalAlignment=Center`——WPF 中带固定 Width 的元素在 `UniformGrid`
+里会从 `Stretch` 退化为左对齐，不显式居中就会相对表头整体偏左。
 | 「上一天 / 回到今天 / 下一天」 | 与键盘等价的按钮入口 |
 
 日历与计时互不干扰：切页、最小化到托盘、锁屏都不会改变计时状态；日历选中日期不持久化，
