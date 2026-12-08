@@ -1,0 +1,12 @@
+using System.Windows.Controls;
+
+namespace BreakReminder.Views
+{
+    public partial class HomeView : UserControl
+    {
+        public HomeView()
+        {
+            InitializeComponent();
+        }
+    }
+}

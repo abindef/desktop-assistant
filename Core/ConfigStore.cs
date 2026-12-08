@@ -1,0 +1,116 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace BreakReminder.Core
+{
+    public sealed class StatsData
+    {
+        public string Date { get; set; } = "";
+        public int Breaks { get; set; }
+        public int Skips { get; set; }
+        public int FocusSeconds { get; set; }
+
+        /// <summary>因锁屏（人已离开）而静默跳过的休息次数。</summary>
+        public int LockSkips { get; set; }
+    }
+
+    public sealed class AppConfig
+    {
+        public int WorkMinutes { get; set; } = 45;
+        public int BreakMinutes { get; set; } = 5;
+        public int WarnSeconds { get; set; } = 30;
+        public bool Sound { get; set; } = true;
+        public bool FullScreenBreak { get; set; } = true;
+        public bool AlwaysOnTop { get; set; }
+        public bool AllowSkip { get; set; } = true;
+        public bool AutoStart { get; set; }
+
+        /// <summary>锁屏时视为离开工位，不弹遮罩、不发声、不计专注时长。</summary>
+        public bool SkipWhenLocked { get; set; } = true;
+
+        /// <summary>休息自然结束后，若 5 秒内无键鼠操作则自动锁屏。</summary>
+        public bool AutoLockAfterBreak { get; set; } = true;
+
+        /// <summary>把今天的撕台日历作为桌面壁纸常驻显示。</summary>
+        public bool WallpaperCalendar { get; set; } = true;
+
+        /// <summary>休息时壁纸上聚焦显示句子，并按固定间隔换句。</summary>
+        public bool WallpaperFocusOnBreak { get; set; } = true;
+
+        /// <summary>「一键设为壁纸」固定的日期（yyyy-MM-dd）；空字符串表示跟随系统今天。</summary>
+        public string WallpaperPinnedDate { get; set; } = "";
+
+        public StatsData Stats { get; set; } = new();
+    }
+
+    /// <summary>配置与统计的本地持久化（%APPDATA%\BreakReminder\config.json，原子写入）。</summary>
+    public sealed class ConfigStore
+    {
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            WriteIndented = true,
+            DefaultIgnoreCondition = JsonIgnoreCondition.Never
+        };
+
+        public static string DataDirectory { get; } =
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BreakReminder");
+
+        public string FilePath => Path.Combine(DataDirectory, "config.json");
+
+        public AppConfig Config { get; private set; } = new();
+
+        public ConfigStore()
+        {
+            Load();
+        }
+
+        public void Load()
+        {
+            try
+            {
+                Directory.CreateDirectory(DataDirectory);
+                if (!File.Exists(FilePath)) return;
+                var json = File.ReadAllText(FilePath);
+                var cfg = JsonSerializer.Deserialize<AppConfig>(json, JsonOptions);
+                if (cfg != null)
+                {
+                    cfg.Stats ??= new StatsData();
+                    Config = cfg;
+                }
+            }
+            catch
+            {
+                // 配置损坏时回退到默认值，不阻断启动
+                Config = new AppConfig();
+            }
+
+            RolloverIfNeeded();
+        }
+
+        public void Save()
+        {
+            try
+            {
+                Directory.CreateDirectory(DataDirectory);
+                var tmp = FilePath + ".tmp";
+                File.WriteAllText(tmp, JsonSerializer.Serialize(Config, JsonOptions));
+                File.Move(tmp, FilePath, true);
+            }
+            catch
+            {
+                // 写盘失败不影响运行
+            }
+        }
+
+        /// <summary>跨天清零统计。</summary>
+        public bool RolloverIfNeeded()
+        {
+            var today = DateTime.Now.ToString("yyyy-MM-dd");
+            if (Config.Stats.Date == today) return false;
+            Config.Stats = new StatsData { Date = today };
+            return true;
+        }
+    }
+}

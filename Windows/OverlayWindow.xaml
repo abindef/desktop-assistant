@@ -1,0 +1,177 @@
+<Window x:Class="BreakReminder.Windows.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="休息提醒" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize"
+        WindowStartupLocation="Manual" ShowActivated="True">
+
+    <Window.Resources>
+        <!-- 深色遮罩下的按钮：与浅色主题保持同一套状态语言 -->
+        <Style x:Key="Overlay.Ghost" TargetType="Button">
+            <Setter Property="Height" Value="46" />
+            <Setter Property="MinWidth" Value="132" />
+            <Setter Property="FontFamily" Value="{StaticResource FF.Base}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#FF94A3B8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="root" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                            </Grid.RenderTransform>
+                            <Border x:Name="bg" CornerRadius="10" Background="#FF16213A" />
+                            <ContentPresenter Margin="20,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#FF1E2B47" />
+                                <Setter Property="Foreground" Value="#FFE2E8F0" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="root" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.985" ScaleY="0.985" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 次级文字操作：与主动作按钮拉开层次，只靠颜色与悬停反馈表达可点击 -->
+        <Style x:Key="Overlay.Link" TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource FF.Base}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#FF7C8AA5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" CornerRadius="8" Background="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#1AFFFFFF" />
+                                <Setter Property="Foreground" Value="#FFCBD5E1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#2AFFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#FF44506B" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 取消：小尺寸图标按钮，只在已设定时出现 -->
+        <Style x:Key="Overlay.LinkIcon" TargetType="Button" BasedOn="{StaticResource Overlay.Link}">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontFamily" Value="{StaticResource FF.Icon}" />
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="Foreground" Value="#FF7C8AA5" />
+        </Style>
+
+        <Style x:Key="Overlay.Primary" TargetType="Button">
+            <Setter Property="Height" Value="46" />
+            <Setter Property="MinWidth" Value="168" />
+            <Setter Property="FontFamily" Value="{StaticResource FF.Base}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="root" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                            </Grid.RenderTransform>
+                            <Border x:Name="bg" CornerRadius="10" Background="{StaticResource B.Break}" />
+                            <Border x:Name="overlay" CornerRadius="10" Background="#22000000" Opacity="0" />
+                            <ContentPresenter Margin="24,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="overlay" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="overlay" Property="Opacity" Value="1" />
+                                <Setter TargetName="overlay" Property="Background" Value="#38000000" />
+                                <Setter TargetName="root" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.985" ScaleY="0.985" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid" Background="#F70B1220">
+        <!-- 内容整体按屏幕上限量放大：4K 显示器上也能看清，小屏保持原尺寸不缩小 -->
+        <Viewbox Stretch="Uniform" StretchDirection="UpOnly" MaxWidth="760" MaxHeight="620"
+                 HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Width="560">
+
+            <!-- 顶部标识 -->
+            <Border Width="56" Height="56" CornerRadius="28" Background="#14213A"
+                    HorizontalAlignment="Center" Margin="0,0,0,26">
+                <TextBlock Text="&#xE823;" FontFamily="{StaticResource FF.Icon}" FontSize="24"
+                           Foreground="#FF34D399" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <TextBlock Text="该休息了" FontFamily="{StaticResource FF.Base}" FontSize="40"
+                       FontWeight="SemiBold" Foreground="#FFF8FAFC" HorizontalAlignment="Center" />
+
+            <TextBlock Text="起身走动、远眺放松，或闭眼静息片刻" FontSize="15"
+                       Foreground="#FF93A1B5" HorizontalAlignment="Center" Margin="0,12,0,0" />
+
+            <TextBlock Text="{Binding RemainingText}" FontFamily="{StaticResource FF.Numeric}"
+                       FontSize="76" FontWeight="SemiBold" Foreground="#FF34D399"
+                       HorizontalAlignment="Center" Margin="0,18,0,0" />
+
+            <!-- 休息进度 -->
+            <Border Width="420" Height="6" CornerRadius="3" Background="#FF17233B"
+                    HorizontalAlignment="Center" Margin="0,4,0,0" ClipToBounds="True">
+                <Border Background="{StaticResource B.Break}" CornerRadius="3"
+                        RenderTransformOrigin="0,0">
+                    <Border.RenderTransform>
+                        <ScaleTransform ScaleX="{Binding Progress}" />
+                    </Border.RenderTransform>
+                </Border>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,34,0,0">
+                <Button Style="{StaticResource Overlay.Ghost}" Margin="0,0,12,0" Click="OnDefer"
+                        Content="5 分钟后再提醒"
+                        ToolTip="收起遮罩，5 分钟后再叫你休息（计时先停住）" />
+                <Button Content="结束休息，开始工作" Style="{StaticResource Overlay.Primary}" Click="OnFinish" />
+            </StackPanel>
+
+            <Button x:Name="SkipButton" Content="跳过本次休息，不再提醒" Click="OnSkip"
+                    Style="{StaticResource Overlay.Link}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                    ToolTip="本次不休息，按正常工作节奏继续" />
+
+            <TextBlock Text="休息期间会暂时覆盖屏幕，结束后自动回到专注模式" FontSize="12"
+                       Foreground="#FF5C6B84" HorizontalAlignment="Center" Margin="0,28,0,0" />
+            </StackPanel>
+        </Viewbox>
+
+    </Grid>
+</Window>

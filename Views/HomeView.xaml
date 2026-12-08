@@ -1,0 +1,145 @@
+<UserControl x:Class="BreakReminder.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <Grid>
+        <StackPanel VerticalAlignment="Center">
+
+            <!-- 状态徽章：颜色随阶段切换 -->
+            <Border HorizontalAlignment="Center" Height="30" CornerRadius="15"
+                    Padding="13,0" Background="{Binding AccentSoftBrush}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="7" Height="7" Fill="{Binding AccentBrush}" Margin="0,0,7,0" />
+                    <TextBlock Text="{Binding PhaseTitle}" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{Binding AccentBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center"
+                     MaxWidth="268" MaxHeight="268" Margin="0,18,0,0">
+                <Grid Width="258" Height="258">
+
+                    <Ellipse Width="216" Height="216" Stroke="{StaticResource B.Track}" StrokeThickness="13" />
+
+                    <Ellipse Width="216" Height="216" Stroke="{Binding AccentBrush}" StrokeThickness="13"
+                             StrokeDashArray="{Binding RingDash}" StrokeDashCap="Flat"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <RotateTransform Angle="-90" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding RemainingText}" FontFamily="{StaticResource FF.Numeric}"
+                                   FontSize="43" FontWeight="SemiBold" Foreground="{StaticResource B.Text}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding PhaseSubtitle}" FontSize="12"
+                                   Foreground="{StaticResource B.TextSecondary}"
+                                   HorizontalAlignment="Center" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Viewbox>
+
+            <Grid Margin="0,26,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Content="{Binding PrimaryText}" Command="{Binding ToggleRunCommand}"
+                        Style="{StaticResource Btn.Primary}" Background="{Binding AccentBrush}"
+                        Height="48" Margin="0,0,10,0" />
+
+                <Button Grid.Column="1" Content="重置" Command="{Binding ResetCommand}"
+                        Style="{StaticResource Btn.Secondary}" Height="48" Width="92" />
+            </Grid>
+
+            <!-- 模式切换：两个实例按状态切换，配色各自独立 -->
+            <Grid Margin="0,10,0,0">
+                <Button Content="立马休息一下" Command="{Binding ToggleModeCommand}" Height="46">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Btn.Soft}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBreak}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <!-- 延后期间主按钮已是「现在休息」，此处不再重复 -->
+                                <DataTrigger Binding="{Binding IsDeferring}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <Button Content="结束休息" Command="{Binding ToggleModeCommand}" Height="46">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Btn.Soft}">
+                            <Setter Property="Background" Value="{StaticResource B.BreakSoft}" />
+                            <Setter Property="Foreground" Value="{StaticResource B.Break}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBreak}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Grid>
+
+            <!-- 延后休息：待提醒期间常驻显示，切页或回到主窗口都不丢状态 -->
+            <Border HorizontalAlignment="Center" Margin="0,12,0,0" CornerRadius="9"
+                    Background="{StaticResource B.WarnSoft}" Padding="10,4,6,4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsDeferring}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE823;" FontFamily="{StaticResource FF.Icon}" FontSize="11"
+                               Foreground="{StaticResource B.Warn}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding SnoozeCaption}" FontSize="11.5" FontWeight="Medium"
+                               Foreground="{StaticResource B.Warn}" Margin="6,0,0,0"
+                               VerticalAlignment="Center" />
+                    <Button Content="&#xE711;" Command="{Binding CancelSnoozeCommand}"
+                            Style="{StaticResource Btn.Icon}" Width="20" Height="20"
+                            FontSize="8.5" Margin="4,0,0,0" ToolTip="取消延后，继续工作" />
+                </StackPanel>
+            </Border>
+
+            <!-- 自动锁屏静默窗口：仅在休息结束后的 5 秒内出现，任何键鼠操作即取消 -->
+            <Border HorizontalAlignment="Center" Margin="0,12,0,0" CornerRadius="9"
+                    Background="{StaticResource B.AccentSoft}" Padding="10,4,10,4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAutoLockPending}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE72E;" FontFamily="{StaticResource FF.Icon}" FontSize="11"
+                               Foreground="{StaticResource B.Accent}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding AutoLockText}" FontSize="11.5" FontWeight="Medium"
+                               Foreground="{StaticResource B.Accent}" Margin="6,0,0,0"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- 今日统计 -->
+            <TextBlock Text="{Binding TodayText}" FontSize="11.5"
+                       Foreground="{StaticResource B.TextSecondary}"
+                       HorizontalAlignment="Center" Margin="0,20,0,0"
+                       TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+    </Grid>
+</UserControl>

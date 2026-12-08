@@ -1,0 +1,28 @@
+# 构建产物
+bin/
+obj/
+*.pdb
+*.cache
+*.tlog
+*.log
+
+# 发布目录（用 dotnet publish 生成，见 README）
+publish/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# 操作系统
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 运行时数据（位于 %APPDATA%\BreakReminder，不在仓库内，此处仅防御）
+config.json
+error.log

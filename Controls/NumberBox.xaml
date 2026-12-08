@@ -1,0 +1,59 @@
+<UserControl x:Class="BreakReminder.Controls.NumberBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="104" Height="36">
+
+    <Border Style="{StaticResource NumBox.Shell}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="24" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="Input"
+                     Style="{StaticResource NumBox.Text}"
+                     Margin="10,0,2,0"
+                     PreviewTextInput="OnPreviewTextInput"
+                     LostFocus="OnCommit"
+                     KeyDown="OnKeyDown" />
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,4,4,4">
+                <RepeatButton x:Name="UpButton" Height="13" Focusable="False" Cursor="Hand"
+                              Click="OnStepUp" Delay="380" Interval="90">
+                    <RepeatButton.Template>
+                        <ControlTemplate TargetType="RepeatButton">
+                            <Border x:Name="bg" Background="Transparent" CornerRadius="4">
+                                <TextBlock Text="&#xE70E;" FontFamily="{StaticResource FF.Icon}" FontSize="8.5"
+                                           Foreground="{StaticResource B.TextSecondary}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bg" Property="Background" Value="{StaticResource B.Border}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RepeatButton.Template>
+                </RepeatButton>
+
+                <RepeatButton x:Name="DownButton" Height="13" Focusable="False" Cursor="Hand"
+                              Click="OnStepDown" Delay="380" Interval="90">
+                    <RepeatButton.Template>
+                        <ControlTemplate TargetType="RepeatButton">
+                            <Border x:Name="bg" Background="Transparent" CornerRadius="4">
+                                <TextBlock Text="&#xE70D;" FontFamily="{StaticResource FF.Icon}" FontSize="8.5"
+                                           Foreground="{StaticResource B.TextSecondary}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bg" Property="Background" Value="{StaticResource B.Border}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RepeatButton.Template>
+                </RepeatButton>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

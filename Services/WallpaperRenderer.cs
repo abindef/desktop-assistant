@@ -1,0 +1,117 @@
+using System;
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace BreakReminder.Services
+{
+    /// <summary>
+    /// 把日历窗口离屏渲染成物理分辨率位图，设为系统桌面壁纸。
+    ///
+    /// DPI 处理（本机 3840x2160 @150%）：
+    /// - 窗口按 DIP 布局（2560x1440），RenderTargetBitmap 按物理像素输出（3840x2160），
+    ///   两者 DPI 均为 144，保证纸卡清晰、位置与桌面像素一一对应。
+    /// - 直接从窗口 Visual 渲染，无需窗口显示在屏幕上。
+    /// </summary>
+    public sealed class WallpaperRenderer
+    {
+        private readonly Window _window;
+        private readonly object _gate = new();
+        private bool _busy;
+
+        public WallpaperRenderer(Window window)
+        {
+            _window = window;
+        }
+
+        /// <summary>
+        /// 渲染日历并把结果设为系统壁纸。Enabled=false 时恢复用户原壁纸。
+        /// </summary>
+        public bool Refresh(bool enabled)
+        {
+            lock (_gate)
+            {
+                if (_busy) return false;
+                _busy = true;
+            }
+
+            try
+            {
+                SystemWallpaper.EnsureDirectory();
+
+                if (!enabled)
+                {
+                    var original = ReadOriginalPath();
+                    return !string.IsNullOrEmpty(original) && SystemWallpaper.Set(original);
+                }
+
+                // 首次启用时记录用户原壁纸，供关闭时恢复
+                var current = SystemWallpaper.GetCurrent();
+                if (!IsOurWallpaper(current) && !string.IsNullOrEmpty(current))
+                    SaveOriginalPath(current);
+
+                var target = SystemWallpaper.CalendarWallpaperPath;
+                RenderToBmp(target);
+                return SystemWallpaper.Set(target);
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                lock (_gate) { _busy = false; }
+            }
+        }
+
+        /// <summary>离屏渲染：按虚拟桌面物理像素输出位图。</summary>
+        private void RenderToBmp(string path)
+        {
+            var dpi = VisualTreeHelper.GetDpi(_window);
+            var dpiW = SystemParameters.VirtualScreenWidth;
+            var dpiH = SystemParameters.VirtualScreenHeight;
+            var pxW = (int)Math.Round(dpiW * dpi.DpiScaleX);
+            var pxH = (int)Math.Round(dpiH * dpi.DpiScaleY);
+            if (pxW <= 0 || pxH <= 0) { pxW = 3840; pxH = 2160; }
+
+            // 按虚拟桌面 DIP 尺寸布局，确保 Viewbox / 纸卡定位完成
+            if (_window is Windows.WallpaperWindow wallpaper)
+                wallpaper.PrepareForRender();
+            _window.UpdateLayout();
+
+            // RenderTargetBitmap 用物理像素尺寸 + 实际 DPI 渲染，得到与桌面 1:1 的位图
+            var bmp = new RenderTargetBitmap(pxW, pxH, dpi.PixelsPerInchX, dpi.PixelsPerInchY,
+                PixelFormats.Pbgra32);
+            bmp.Render(_window);
+            bmp.Freeze();
+
+            var encoder = new BmpBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bmp));
+            using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
+            encoder.Save(stream);
+
+            // 渲染完成后隐藏离屏窗口，避免长期占用窗口资源
+            _window.Hide();
+        }
+
+        private static bool IsOurWallpaper(string path) =>
+            !string.IsNullOrEmpty(path) &&
+            path.StartsWith(SystemWallpaper.WallpaperDirectory, StringComparison.OrdinalIgnoreCase);
+
+        private static string OriginalPathFile =>
+            Path.Combine(SystemWallpaper.WallpaperDirectory, "original-wallpaper.txt");
+
+        private static string ReadOriginalPath()
+        {
+            try { return File.Exists(OriginalPathFile) ? File.ReadAllText(OriginalPathFile) : string.Empty; }
+            catch { return string.Empty; }
+        }
+
+        private static void SaveOriginalPath(string path)
+        {
+            try { File.WriteAllText(OriginalPathFile, path); }
+            catch { /* 忽略：不影响壁纸设置 */ }
+        }
+    }
+}

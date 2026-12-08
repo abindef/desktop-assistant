@@ -1,0 +1,284 @@
+<UserControl x:Class="BreakReminder.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:BreakReminder.Controls"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <!-- 设置行：左文右控件，统一高度与间距 -->
+        <Style x:Key="Row" TargetType="Grid">
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="Margin" Value="0,2" />
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock" BasedOn="{StaticResource T.Label}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="RowHint" TargetType="TextBlock" BasedOn="{StaticResource T.Caption}">
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                  Padding="0,0,4,0" Focusable="False">
+        <StackPanel>
+
+            <!-- 节奏 -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="节奏" Style="{StaticResource T.H2}" />
+                    <TextBlock Text="调整专注与休息的节奏，修改后立即生效" Style="{StaticResource T.Caption}"
+                               Margin="0,4,0,10" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="工作时长" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="每轮专注的分钟数（1–240）" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <c:NumberBox Grid.Column="1" Value="{Binding WorkMinutes, Mode=TwoWay}"
+                                     Minimum="1" Maximum="240" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="休息时长" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="每轮休息的分钟数（1–60）" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <c:NumberBox Grid.Column="1" Value="{Binding BreakMinutes, Mode=TwoWay}"
+                                     Minimum="1" Maximum="60" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="提前提醒" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="休息前多少秒给出提示（0 表示关闭）" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <c:NumberBox Grid.Column="1" Value="{Binding WarnSeconds, Mode=TwoWay}"
+                                     Minimum="0" Maximum="120" Step="5" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 提醒方式 -->
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="提醒方式" Style="{StaticResource T.H2}" />
+                    <TextBlock Text="决定到点后如何打断你" Style="{StaticResource T.Caption}" Margin="0,4,0,10" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="提示音" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="休息前与休息结束时播放提示" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding Sound, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="全屏遮罩" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="休息时覆盖全部屏幕，减少继续盯屏" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding FullScreenBreak, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="允许跳过休息" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="关闭后遮罩不提供跳过按钮，必须休息完" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding AllowSkip, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 桌面日历 -->
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="桌面日历" Style="{StaticResource T.H2}" />
+                    <TextBlock Text="把今天的撕台日历贴到桌面背景" Style="{StaticResource T.Caption}"
+                               Margin="0,4,0,10" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="显示桌面撕台日历" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="壁纸层常驻，鼠标可穿透，不遮挡桌面图标"
+                                       Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding Wallpaper.Enabled, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="休息时聚焦句子" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="休息期间放大语录，每 20 秒换一句，结束后恢复日历"
+                                       Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding Wallpaper.FocusOnBreak, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 系统联动 -->
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="系统联动" Style="{StaticResource T.H2}" />
+                    <TextBlock Text="根据是否有人在使用电脑，决定要不要打扰" Style="{StaticResource T.Caption}"
+                               Margin="0,4,0,10" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="锁屏时跳过提醒" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="锁屏即视为离开工位：不弹遮罩、不发声、不计专注时长"
+                                       Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding SkipWhenLocked, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="休息结束后自动锁屏" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="休息自然结束后 5 秒内无键鼠操作，即判定离开并锁定屏幕"
+                                       Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding AutoLockAfterBreak, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 应用 -->
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="应用" Style="{StaticResource T.H2}" />
+                    <TextBlock Text="窗口行为与本地数据" Style="{StaticResource T.Caption}" Margin="0,4,0,10" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="窗口置顶" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="主窗口始终显示在其他窗口之上" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="开机自启" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="登录后自动在托盘运行" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding AutoStart, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="本地数据" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="配置、统计均保存在本机，不上传" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="打开文件夹" Click="OnOpenFolder"
+                                Style="{StaticResource Btn.Secondary}" Height="34" MinWidth="88"
+                                FontSize="12.5" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="今日统计" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="{Binding TodayText}" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="清空" Command="{Binding ResetStatsCommand}"
+                                Height="34" MinWidth="72" FontSize="12.5" VerticalAlignment="Center">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource Btn.Secondary}">
+                                    <Setter Property="Foreground" Value="{StaticResource B.Danger}" />
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding VersionText, StringFormat=休息提醒 v{0} · 关闭窗口后程序仍在托盘运行}"
+                       Style="{StaticResource T.Caption}" HorizontalAlignment="Center"
+                       Margin="0,16,0,4" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
