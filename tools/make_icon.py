@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-生成应用图标：蓝色圆角底 + 白色闹钟。
-输出 assets/app.ico（16~256 多尺寸）与 assets/app.png（用于界面展示）。
+生成应用图标：亮蓝渐变圆角底 + 米金弯月 + 四角星芒。
+输出 assets/app.ico（16~256 多尺寸）与 assets/app.png（界面展示用 128px）。
 
 纯标准库实现：逐像素超采样绘制 + zlib 手写 PNG + ICO 容器封装。
 用法：python tools/make_icon.py
@@ -17,18 +17,10 @@ SIZE = 256          # 主画布尺寸
 SS = 4              # 每像素超采样倍数
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 
-BG_TOP = (0x4F, 0x8B, 0xFF)
-BG_BOTTOM = (0x1E, 0x5B, 0xE0)
-WHITE = (0xFF, 0xFF, 0xFF)
-
-
-def seg_dist(px, py, ax, ay, bx, by):
-    vx, vy = bx - ax, by - ay
-    wx, wy = px - ax, py - ay
-    denom = vx * vx + vy * vy
-    t = 0.0 if denom == 0 else max(0.0, min(1.0, (wx * vx + wy * vy) / denom))
-    dx, dy = px - (ax + t * vx), py - (ay + t * vy)
-    return math.hypot(dx, dy)
+BG_TOP = (0x4F, 0x8B, 0xFF)   # 亮蓝（上）
+BG_BOTTOM = (0x1E, 0x5B, 0xE0)  # 深蓝（下）
+GOLD = (0xF4, 0xE4, 0xBC)     # 米金：弯月与星芒
+TRANSPARENT = (0x00, 0x00, 0x00, 0x00)
 
 
 def rounded_square(u, v, radius=0.30):
@@ -43,39 +35,36 @@ def rounded_square(u, v, radius=0.30):
     return (au - k) ** 2 + (av - k) ** 2 <= radius * radius
 
 
-def clock_coverage(u, v):
-    """返回该点被白色闹钟覆盖的比例（0 或 1，超采样后取平均）。"""
-    # 表盘圆环
-    d = math.hypot(u, v)
-    if 0.455 <= d <= 0.545:
-        return 1.0
+def moon_coverage(u, v):
+    """米金弯月：大圆减去右上偏移的小圆，月牙开口朝右上。"""
+    big = math.hypot(u + 0.06, v - 0.02) <= 0.60
+    cut = math.hypot(u - 0.20, v + 0.12) <= 0.54
+    return 1.0 if big and not cut else 0.0
 
-    # 左右铃铛（位于 10 点与 2 点方向）
-    if math.hypot(u + 0.405, v + 0.405) <= 0.150:
-        return 1.0
-    if math.hypot(u - 0.405, v + 0.405) <= 0.150:
-        return 1.0
 
-    # 顶部提环
-    if abs(u) <= 0.058 and -0.86 <= v <= -0.52:
-        return 1.0
+def star_coverage(u, v, cx, cy, radius, thickness):
+    """四角星芒：水平/垂直两个细长菱形叠加，中心加粗。"""
+    du, dv = u - cx, v - cy
+    horiz = abs(du) / radius + abs(dv) / thickness <= 1.0
+    vert = abs(dv) / radius + abs(du) / thickness <= 1.0
+    core = math.hypot(du, dv) <= thickness * 1.6
+    return 1.0 if (horiz or vert or core) else 0.0
 
-    # 指针：时针指向 10 点，分针指向 2 点
-    if seg_dist(u, v, 0, 0, -0.235, -0.135) <= 0.050:
-        return 1.0
-    if seg_dist(u, v, 0, 0, 0.325, -0.190) <= 0.050:
-        return 1.0
 
-    # 中心轴
-    if d <= 0.080:
+def foreground_coverage(u, v):
+    """米金前景：弯月 + 三颗星芒（右上大星、顶部小星、左下小星点）。"""
+    c = moon_coverage(u, v)
+    if c:
+        return c
+    # 右上大四角星
+    if star_coverage(u, v, 0.52, -0.50, 0.20, 0.026):
         return 1.0
-
-    # 底部双脚
-    if seg_dist(u, v, -0.285, 0.415, -0.455, 0.575) <= 0.048:
+    # 顶部小星
+    if star_coverage(u, v, 0.10, -0.60, 0.10, 0.016):
         return 1.0
-    if seg_dist(u, v, 0.285, 0.415, 0.455, 0.575) <= 0.048:
+    # 弯月下方小星点
+    if star_coverage(u, v, -0.20, 0.52, 0.085, 0.014):
         return 1.0
-
     return 0.0
 
 
@@ -95,20 +84,20 @@ def render(size=SIZE, ss=SS):
                     if not rounded_square(u, v):
                         continue
                     bg_hits += 1
-                    fg_hits += clock_coverage(u, v)
+                    fg_hits += foreground_coverage(u, v)
 
             total = ss * ss
             if bg_hits == 0:
-                row += b"\x00\x00\x00\x00"
+                row += bytes(TRANSPARENT)
                 continue
 
             alpha = int(round(255 * bg_hits / total))
-            ratio = fg_hits / total
+            ratio = min(1.0, fg_hits / max(1, bg_hits))
 
             # 垂直渐变底色
             t = y / max(1, size - 1)
             base = tuple(int(round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * t)) for i in range(3))
-            color = tuple(int(round(base[i] + (WHITE[i] - base[i]) * ratio)) for i in range(3))
+            color = tuple(int(round(base[i] + (GOLD[i] - base[i]) * ratio)) for i in range(3))
             row += bytes((color[0], color[1], color[2], alpha))
         pixels.append(bytes(row))
     return b"".join(pixels)
