@@ -399,7 +399,7 @@ namespace DesktopAssistant.Core
             get
             {
                 var v = typeof(AppState).Assembly.GetName().Version;
-                return v == null ? "2.2.2" : $"{v.Major}.{v.Minor}.{v.Build}";
+                return v == null ? "2.2.4" : $"{v.Major}.{v.Minor}.{v.Build}";
             }
         }
 

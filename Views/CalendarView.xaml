@@ -11,6 +11,8 @@
         <SolidColorBrush x:Key="Cal.GoldHover" Color="#FFE4D2A2" />
         <SolidColorBrush x:Key="Cal.GoldPressed" Color="#FFD7BE82" />
         <SolidColorBrush x:Key="Cal.Rose" Color="#FFB56E69" />
+        <SolidColorBrush x:Key="Cal.TodayInk" Color="#FFC0564B" />
+        <SolidColorBrush x:Key="Cal.TodayBg" Color="#26B56E69" />
         <SolidColorBrush x:Key="Cal.Sage" Color="#FF6F8F7C" />
         <SolidColorBrush x:Key="Cal.Ink" Color="#FF2B3448" />
         <SolidColorBrush x:Key="Cal.Muted" Color="#FF606A7D" />
@@ -34,16 +36,23 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Margin="1" CornerRadius="8"
                                 Background="{TemplateBinding Background}">
-                            <StackPanel Orientation="Vertical" HorizontalAlignment="Center"
-                                        VerticalAlignment="Center">
-                                <ContentPresenter HorizontalAlignment="Center"
-                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
-                                <TextBlock Text="{Binding TermName}" x:Name="termLabel"
-                                           FontSize="9" FontFamily="{StaticResource Cal.Serif}"
-                                           Foreground="#FF6B2C" FontWeight="Bold"
-                                           HorizontalAlignment="Center"
-                                           Visibility="Collapsed" Margin="0,-1,0,0" />
-                            </StackPanel>
+                            <Grid>
+                                <StackPanel Orientation="Vertical" HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    <TextBlock Text="{Binding TermName}" x:Name="termLabel"
+                                               FontSize="9" FontFamily="{StaticResource Cal.Serif}"
+                                               Foreground="#FF6B2C" FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Visibility="Collapsed" Margin="0,-1,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding TodayMark}" x:Name="todayMark"
+                                           FontFamily="Segoe UI Symbol, Arial" FontSize="10"
+                                           Foreground="{StaticResource Cal.TodayInk}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top"
+                                           Margin="0,-1,1,0" Visibility="Collapsed" />
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -55,6 +64,10 @@
                             <!-- 仅交节当天显示节气名；选中/今天不强制改色，保持橙红醒目 -->
                             <DataTrigger Binding="{Binding IsTermDay}" Value="True">
                                 <Setter TargetName="termLabel" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <!-- 今天：显示右上角 ♥ / ★ 角标 -->
+                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                <Setter TargetName="todayMark" Property="Visibility" Value="Visible" />
                             </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -74,10 +87,10 @@
                     <Setter Property="Foreground" Value="White" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                 </DataTrigger>
-                <!-- 今天：朱红实心底 + 白字，替代原先仅玫瑰色文字，优先级高于选中 -->
+                <!-- 今天：淡玫瑰底 + 玫瑰红数字 + 右上角角标，优先级高于选中 -->
                 <DataTrigger Binding="{Binding IsToday}" Value="True">
-                    <Setter Property="Background" Value="#FFD93B3B" />
-                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="Background" Value="{StaticResource Cal.TodayBg}" />
+                    <Setter Property="Foreground" Value="{StaticResource Cal.TodayInk}" />
                     <Setter Property="FontWeight" Value="Bold" />
                 </DataTrigger>
             </Style.Triggers>

@@ -18,6 +18,8 @@ namespace DesktopAssistant.Core
         public string TermName { get; init; } = "";
         /// <summary>该日期是否恰为节气交节的当天（第 1 天），用于醒目标记。</summary>
         public bool IsTermDay { get; init; }
+        /// <summary>今天角标符号（♥ / ★），按日期确定性选择；仅今天一格显示。</summary>
+        public string TodayMark { get; init; } = "";
     }
 
     /// <summary>
@@ -161,14 +163,16 @@ namespace DesktopAssistant.Core
             {
                 var date = start.AddDays(i);
                 var term = SolarTerms.For(date);
+                var isToday = date.Date == today;
                 list.Add(new CalendarCell
                 {
                     Date = date,
                     IsCurrentMonth = date.Month == first.Month && date.Year == first.Year,
-                    IsToday = date.Date == today,
+                    IsToday = isToday,
                     IsSelected = date.Date == _selectedDate.Date,
                     TermName = term.Name,
-                    IsTermDay = term.DayNumber == 1
+                    IsTermDay = term.DayNumber == 1,
+                    TodayMark = isToday ? TodayMarkPicker.ForDate(date) : ""
                 });
             }
 

@@ -11,7 +11,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
-    <Version>2.2.2</Version>
+    <Version>2.2.4</Version>
     <AssemblyTitle>桌面助手</AssemblyTitle>
     <Product>桌面助手 Desktop Assistant</Product>
     <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>

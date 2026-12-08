@@ -211,14 +211,16 @@ namespace DesktopAssistant.Core
             {
                 var d = start.AddDays(i);
                 var term = SolarTerms.For(d);
+                var isToday = d.Date == today;
                 list.Add(new CalendarCell
                 {
                     Date = d,
                     IsCurrentMonth = d.Month == first.Month && d.Year == first.Year,
-                    IsToday = d.Date == today,
+                    IsToday = isToday,
                     IsSelected = d.Date == _date.Date,
                     TermName = term.Name,
-                    IsTermDay = term.DayNumber == 1
+                    IsTermDay = term.DayNumber == 1,
+                    TodayMark = isToday ? TodayMarkPicker.ForDate(d) : ""
                 });
             }
             _monthCells = list;
