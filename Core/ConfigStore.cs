@@ -42,6 +42,12 @@ namespace DesktopAssistant.Core
         /// <summary>「一键设为壁纸」固定的日期（yyyy-MM-dd）；空字符串表示跟随系统今天。</summary>
         public string WallpaperPinnedDate { get; set; } = "";
 
+        /// <summary>
+        /// 壁纸月历的展示方式：left（左侧，默认）/ center（居中）/ card（并入纸卡）/ hidden（隐藏）。
+        /// 非法或旧值由 WallpaperState 归一化为 left，保证老配置平滑升级。
+        /// </summary>
+        public string WallpaperMonthLayout { get; set; } = "left";
+
         public StatsData Stats { get; set; } = new();
     }
 

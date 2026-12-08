@@ -13,6 +13,11 @@ namespace DesktopAssistant.Core
         public bool IsCurrentMonth { get; init; }
         public bool IsToday { get; init; }
         public bool IsSelected { get; init; }
+
+        /// <summary>该日期所属的节气名称（月历每格标注）。数据来自 SolarTerms 已核对的日期表。</summary>
+        public string TermName { get; init; } = "";
+        /// <summary>该日期是否恰为节气交节的当天（第 1 天），用于醒目标记。</summary>
+        public bool IsTermDay { get; init; }
     }
 
     /// <summary>
@@ -155,12 +160,15 @@ namespace DesktopAssistant.Core
             for (var i = 0; i < 42; i++)
             {
                 var date = start.AddDays(i);
+                var term = SolarTerms.For(date);
                 list.Add(new CalendarCell
                 {
                     Date = date,
                     IsCurrentMonth = date.Month == first.Month && date.Year == first.Year,
                     IsToday = date.Date == today,
-                    IsSelected = date.Date == _selectedDate.Date
+                    IsSelected = date.Date == _selectedDate.Date,
+                    TermName = term.Name,
+                    IsTermDay = term.DayNumber == 1
                 });
             }
 

@@ -373,6 +373,43 @@
         </Setter>
     </Style>
 
+    <!-- 分段单选：一组互斥选项，选中态为强调色实心，未选中为描边。用于「月历展示方式」等少量枚举切换 -->
+    <Style x:Key="Segmented.Radio" TargetType="RadioButton">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="58" />
+        <Setter Property="FontFamily" Value="{StaticResource FF.Base}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="bg" CornerRadius="{StaticResource R.Control}"
+                            Background="{StaticResource B.Card}"
+                            BorderBrush="{StaticResource B.BorderStrong}" BorderThickness="1"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bg" Property="Background" Value="{StaticResource B.CardSubtle}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="bg" Property="Background" Value="{StaticResource B.Accent}" />
+                            <Setter TargetName="bg" Property="BorderBrush" Value="{StaticResource B.Accent}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bg" Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- 导航页签 -->
     <Style x:Key="NavItem" TargetType="RadioButton">
         <Setter Property="Height" Value="58" />

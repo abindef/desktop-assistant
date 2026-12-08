@@ -13,7 +13,47 @@
         <SolidColorBrush x:Key="W.Rose" Color="#FFB56E69" />
         <SolidColorBrush x:Key="W.Ink" Color="#FF2B3448" />
         <SolidColorBrush x:Key="W.Muted" Color="#FF606A7D" />
+        <!-- 今天高亮：朱红实心底 + 白字，替代原金色描边圆圈 -->
+        <SolidColorBrush x:Key="W.Today" Color="#FFD93B3B" />
         <FontFamily x:Key="W.Serif">Songti SC, STSong, SimSun, serif</FontFamily>
+
+        <!-- 节气标注：仅交节当天显示；深色底上用明亮橙金，高对比清晰，不用白色 -->
+        <Style x:Key="W.TermLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource W.Serif}" />
+            <Setter Property="FontSize" Value="9" />
+            <Setter Property="Foreground" Value="#FFFFC837" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTermDay}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                    <Setter Property="Opacity" Value="0.55" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 卡内节气标注：米黄纸卡底上用橙红，醒目且不用白色 -->
+        <Style x:Key="W.TermInk" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource W.Serif}" />
+            <Setter Property="FontSize" Value="7" />
+            <Setter Property="Foreground" Value="#FFFF6B2C" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTermDay}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                    <Setter Property="Opacity" Value="0.5" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
 
         <Style x:Key="W.Star" TargetType="Ellipse">
             <Setter Property="Fill" Value="#FFE4D2A2" />
@@ -24,15 +64,42 @@
         <Style x:Key="W.Cell" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Georgia, serif" />
             <Setter Property="FontSize" Value="15" />
-            <Setter Property="Foreground" Value="#FFD8DEEA" />
+            <Setter Property="Foreground" Value="#FFEDF2FA" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
-                    <Setter Property="Opacity" Value="0.3" />
+                    <Setter Property="Opacity" Value="0.42" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter Property="Foreground" Value="#FFF4E4BC" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+                <!-- 今天：朱红底上用纯白字，优先级高于选中 -->
+                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                    <Setter Property="Foreground" Value="#FFFFFFFF" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 卡内月历单格：米黄纸卡上的深色字，配色与左侧独立月历一致但可辨识 -->
+        <Style x:Key="W.CellInk" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Georgia, serif" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{StaticResource W.Ink}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                    <Setter Property="Opacity" Value="0.35" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource W.Rose}" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                    <Setter Property="Foreground" Value="#FFFFFFFF" />
                     <Setter Property="FontWeight" Value="Bold" />
                 </DataTrigger>
             </Style.Triggers>
@@ -118,9 +185,28 @@
                          HorizontalAlignment="Left" VerticalAlignment="Center" Margin="60,0,0,0" />
             </Grid>
 
-            <!-- 左侧月历：展示纸卡日期所在月，避开左上角桌面图标区域 -->
-            <Grid Width="360" Height="330" HorizontalAlignment="Left" VerticalAlignment="Center"
-                  Margin="90,0,0,0">
+            <!-- 月历·独立卡片：left 置左（默认）/ center 居中 / card、hidden 时隐藏。
+                 对齐与外边距由 MonthLayout 驱动，切换后由壁纸重渲染统一刷新。 -->
+            <Grid Width="360" Height="330" VerticalAlignment="Center">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="HorizontalAlignment" Value="Left" />
+                        <Setter Property="Margin" Value="90,0,0,0" />
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Wallpaper.MonthLayout}" Value="center">
+                                <Setter Property="HorizontalAlignment" Value="Center" />
+                                <Setter Property="Margin" Value="0,0,0,0" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Wallpaper.MonthLayout}" Value="card">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Wallpaper.MonthLayout}" Value="hidden">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <Border Background="#99202F47" BorderBrush="#334D6684" BorderThickness="1"
                         CornerRadius="10" Padding="18,16">
                     <Grid>
@@ -163,25 +249,29 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Grid>
-                                        <Ellipse Width="30" Height="30" HorizontalAlignment="Center"
-                                                 VerticalAlignment="Center" Fill="#33B08C3F">
-                                            <Ellipse.Style>
-                                                <Style TargetType="Ellipse">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                        <!-- 今天：朱红实心底；选中：金色柔底；两者不叠加，今天优先 -->
+                                        <Border x:Name="dayBg" Width="42" Height="30" CornerRadius="8"
+                                                Background="Transparent" HorizontalAlignment="Center"
+                                                VerticalAlignment="Top" Margin="0,0,0,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Setter Property="Background" Value="#33B08C3F" />
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsToday}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible" />
-                                                            <Setter Property="Stroke" Value="#FFB08C3F" />
-                                                            <Setter Property="StrokeThickness" Value="1.2" />
+                                                            <Setter Property="Background" Value="{StaticResource W.Today}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </Ellipse.Style>
-                                        </Ellipse>
-                                        <TextBlock Text="{Binding Text}" Style="{StaticResource W.Cell}" />
+                                            </Border.Style>
+                                        </Border>
+                                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource W.Cell}" />
+                                            <TextBlock Text="{Binding TermName}" Style="{StaticResource W.TermLabel}"
+                                                       Margin="0,-1,0,0" />
+                                        </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -208,6 +298,19 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
+                            <!-- 卡内月历：仅 card 模式占位，其它模式为 0 高度 -->
+                            <RowDefinition>
+                                <RowDefinition.Style>
+                                    <Style TargetType="RowDefinition">
+                                        <Setter Property="Height" Value="0" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Wallpaper.MonthLayout}" Value="card">
+                                                <Setter Property="Height" Value="Auto" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </RowDefinition.Style>
+                            </RowDefinition>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -257,7 +360,7 @@
 
                         <!-- 语录区：平时常规，休息时放大居中 -->
                         <Grid Grid.Row="3" VerticalAlignment="Center">
-                            <TextBlock x:Name="QuoteNormal" Text="{Binding Wallpaper.QuoteText}"
+                            <TextBlock x:Name="QuoteNormal" Text="{Binding Wallpaper.QuoteDisplayText}"
                                        FontFamily="{StaticResource W.Serif}" FontSize="25"
                                        LineHeight="44" TextWrapping="Wrap"
                                        Foreground="{StaticResource W.Ink}" TextAlignment="Center">
@@ -287,15 +390,84 @@
                                 <TextBlock Text="该休息了" FontFamily="{StaticResource W.Serif}"
                                            FontSize="15" Foreground="{StaticResource W.Rose}"
                                            HorizontalAlignment="Center" Margin="0,0,0,16" />
-                                <TextBlock Text="{Binding Wallpaper.QuoteText}"
+                                <TextBlock Text="{Binding Wallpaper.QuoteDisplayText}"
                                            FontFamily="{StaticResource W.Serif}" FontSize="33"
                                            LineHeight="54" TextWrapping="Wrap"
                                            Foreground="{StaticResource W.Ink}" TextAlignment="Center" />
                             </StackPanel>
                         </Grid>
 
+                        <!-- 卡内月历：仅 card 模式显示，紧凑 6×7，复用同一份 MonthCells 数据 -->
+                        <Border Grid.Row="4" Margin="0,6,0,0" Padding="8,6" CornerRadius="8"
+                                Background="#14B08C3F" BorderBrush="#40B08C3F" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Wallpaper.MonthLayout}" Value="card">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="{Binding Wallpaper.MonthGridTitle}" FontFamily="{StaticResource W.Serif}"
+                                           FontSize="13" Foreground="{StaticResource W.Gold}"
+                                           HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                <UniformGrid Grid.Row="1" Columns="7" Margin="0,0,0,2">
+                                    <TextBlock Text="一" Style="{StaticResource W.CellInk}" FontSize="10" Foreground="{StaticResource W.Gold}" />
+                                    <TextBlock Text="二" Style="{StaticResource W.CellInk}" FontSize="10" Foreground="{StaticResource W.Gold}" />
+                                    <TextBlock Text="三" Style="{StaticResource W.CellInk}" FontSize="10" Foreground="{StaticResource W.Gold}" />
+                                    <TextBlock Text="四" Style="{StaticResource W.CellInk}" FontSize="10" Foreground="{StaticResource W.Gold}" />
+                                    <TextBlock Text="五" Style="{StaticResource W.CellInk}" FontSize="10" Foreground="{StaticResource W.Gold}" />
+                                    <TextBlock Text="六" Style="{StaticResource W.CellInk}" FontSize="10" Foreground="{StaticResource W.Gold}" />
+                                    <TextBlock Text="日" Style="{StaticResource W.CellInk}" FontSize="10" Foreground="{StaticResource W.Gold}" />
+                                </UniformGrid>
+                                <ItemsControl Grid.Row="2" ItemsSource="{Binding Wallpaper.MonthCells}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="7" Rows="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Height="17">
+                                                <Border x:Name="dayBg" Width="26" Height="17" CornerRadius="5"
+                                                        Background="Transparent" HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="Background" Value="#26B08C3F" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource W.Today}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                </Border>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Text}" Style="{StaticResource W.CellInk}" />
+                                                    <TextBlock Text="{Binding TermName}" Style="{StaticResource W.TermInk}"
+                                                               Margin="1,0,0,0" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </Border>
+
                         <!-- 节气：徽章 + 第几天 + 距下一节气 + 注意事项 -->
-                        <StackPanel Grid.Row="4" HorizontalAlignment="Center" Margin="0,2,0,0">
+                        <StackPanel Grid.Row="5" HorizontalAlignment="Center" Margin="0,2,0,0">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Border CornerRadius="11" Height="24" Padding="12,0"
                                         BorderBrush="{StaticResource W.Gold}" BorderThickness="1">
@@ -317,7 +489,7 @@
                         </StackPanel>
 
                         <!-- 署名 + 插画 -->
-                        <Grid Grid.Row="5" Margin="0,12,0,0">
+                        <Grid Grid.Row="6" Margin="0,12,0,0">
                             <TextBlock Text="—— 《小王子》" FontFamily="{StaticResource W.Serif}"
                                        FontSize="14" Foreground="{StaticResource W.Muted}"
                                        VerticalAlignment="Bottom" />
@@ -328,7 +500,7 @@
                         </Grid>
 
                         <!-- 页脚 -->
-                        <TextBlock Grid.Row="6" Text="{Binding Wallpaper.DayOfYearText}"
+                        <TextBlock Grid.Row="7" Text="{Binding Wallpaper.DayOfYearText}"
                                    FontFamily="Georgia, serif" FontSize="13"
                                    Foreground="{StaticResource W.Muted}"
                                    HorizontalAlignment="Center" Margin="0,10,0,0" />

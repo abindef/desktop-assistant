@@ -19,8 +19,8 @@
         <Style x:Key="Cal.Day" TargetType="Button">
             <!-- 显式 Width + 默认 Stretch 在 UniformGrid 里会退化为左对齐，
                  必须显式 Center，才能让日期与居中的星期表头对齐 -->
-            <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="38" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Background" Value="Transparent" />
@@ -34,8 +34,16 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Margin="1" CornerRadius="8"
                                 Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+                                <TextBlock Text="{Binding TermName}" x:Name="termLabel"
+                                           FontSize="9" FontFamily="{StaticResource Cal.Serif}"
+                                           Foreground="#FF6B2C" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Visibility="Collapsed" Margin="0,-1,0,0" />
+                            </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -44,6 +52,10 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource Cal.GoldPressed}" />
                             </Trigger>
+                            <!-- 仅交节当天显示节气名；选中/今天不强制改色，保持橙红醒目 -->
+                            <DataTrigger Binding="{Binding IsTermDay}" Value="True">
+                                <Setter TargetName="termLabel" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -53,14 +65,20 @@
                     <Setter Property="Foreground" Value="{StaticResource B.TextTertiary}" />
                     <Setter Property="Opacity" Value="0.5" />
                 </DataTrigger>
-                <DataTrigger Binding="{Binding IsToday}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Cal.Rose}" />
-                    <Setter Property="FontWeight" Value="Bold" />
+                <DataTrigger Binding="{Binding IsTermDay}" Value="True">
+                    <!-- 节气交节当天：节气名加粗提亮，由模板内 termLabel 的样式响应 -->
+                    <Setter Property="ToolTip" Value="节气交节日" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter Property="Background" Value="{StaticResource Cal.Gold}" />
                     <Setter Property="Foreground" Value="White" />
                     <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+                <!-- 今天：朱红实心底 + 白字，替代原先仅玫瑰色文字，优先级高于选中 -->
+                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                    <Setter Property="Background" Value="#FFD93B3B" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="Bold" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -83,34 +101,23 @@
             <TextBlock Text="{Binding Calendar.RangeText}" Style="{StaticResource T.Caption}"
                        Margin="0,4,0,0" />
 
-            <!-- 一键定位：把当前选中的这一天钉到桌面背景 -->
+            <!-- 一键定位：把当前选中的这一天钉到桌面背景。
+                 去掉左侧重复的状态文字，按钮组居中；状态改由主按钮 ToolTip 承载。 -->
             <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="10"
                     Background="{StaticResource B.AccentSoft}"
                     BorderBrush="{StaticResource B.Border}" BorderThickness="1">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-                        <TextBlock Text="桌面背景" FontSize="13" FontWeight="SemiBold"
-                                   Foreground="{StaticResource B.Text}" />
-                        <TextBlock Text="{Binding Wallpaper.StatusText}" FontSize="11.5"
-                                   Foreground="{StaticResource B.TextSecondary}"
-                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="{Binding Wallpaper.SetButtonText}"
-                                Command="{Binding Calendar.PinToDesktopCommand}"
-                                Style="{StaticResource Btn.Primary}" Height="38" FontSize="12" />
-                        <Button Content="跟随今天" Command="{Binding Wallpaper.PinTodayCommand}"
-                                Style="{StaticResource Btn.Secondary}" Height="38" MinWidth="82"
-                                Margin="8,0,0,0" FontSize="12" />
-                        <Button Content="移除" Command="{Binding Wallpaper.RemoveCommand}"
-                                Style="{StaticResource Btn.Secondary}" Height="38" MinWidth="62"
-                                Margin="8,0,0,0" FontSize="12" />
-                    </StackPanel>
-                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button Content="{Binding Wallpaper.SetButtonText}"
+                            Command="{Binding Calendar.PinToDesktopCommand}"
+                            Style="{StaticResource Btn.Primary}" Height="38" FontSize="12"
+                            ToolTip="{Binding Wallpaper.StatusText}" />
+                    <Button Content="跟随今天" Command="{Binding Wallpaper.PinTodayCommand}"
+                            Style="{StaticResource Btn.Secondary}" Height="38" MinWidth="82"
+                            Margin="8,0,0,0" FontSize="12" />
+                    <Button Content="移除" Command="{Binding Wallpaper.RemoveCommand}"
+                            Style="{StaticResource Btn.Secondary}" Height="38" MinWidth="62"
+                            Margin="8,0,0,0" FontSize="12" />
+                </StackPanel>
             </Border>
 
             <!-- 纸卡：年 · 日 · 语录 · 插画 · 页脚 -->

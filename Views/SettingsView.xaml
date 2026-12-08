@@ -153,6 +153,28 @@
 
                     <Border Style="{StaticResource Divider}" />
 
+                    <StackPanel Margin="0,8,0,6">
+                        <TextBlock Text="月历展示方式" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="切换后桌面壁纸立即更新；图标较多时建议居中或并入卡片"
+                                   Style="{StaticResource RowHint}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <RadioButton Content="左侧" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="MonthLayout" Margin="0,0,6,0"
+                                         IsChecked="{Binding Wallpaper.IsMonthLeft, Mode=TwoWay}" />
+                            <RadioButton Content="居中" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="MonthLayout" Margin="0,0,6,0"
+                                         IsChecked="{Binding Wallpaper.IsMonthCenter, Mode=TwoWay}" />
+                            <RadioButton Content="卡内" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="MonthLayout" Margin="0,0,6,0"
+                                         IsChecked="{Binding Wallpaper.IsMonthInCard, Mode=TwoWay}" />
+                            <RadioButton Content="隐藏" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="MonthLayout"
+                                         IsChecked="{Binding Wallpaper.IsMonthHidden, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource Divider}" />
+
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

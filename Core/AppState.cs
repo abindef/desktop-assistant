@@ -390,12 +390,16 @@ namespace DesktopAssistant.Core
 
         public string DataFolder => ConfigStore.DataDirectory;
 
+        /// <summary>
+        /// 统一版本号：唯一来源是程序集 Version（csproj 的 &lt;Version&gt;）。
+        /// 标题栏、设置页均绑定此属性，返回完整三段号以便按补丁级别递增。
+        /// </summary>
         public string VersionText
         {
             get
             {
                 var v = typeof(AppState).Assembly.GetName().Version;
-                return v == null ? "2.0.0" : $"{v.Major}.{v.Minor}";
+                return v == null ? "2.2.2" : $"{v.Major}.{v.Minor}.{v.Build}";
             }
         }
 

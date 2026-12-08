@@ -70,8 +70,60 @@ namespace DesktopAssistant.Core
                 OnPropertyChanged(nameof(FocusOnBreak));
                 OnPropertyChanged(nameof(IsFocusActive));
                 OnPropertyChanged(nameof(QuoteText));
+                OnPropertyChanged(nameof(QuoteDisplayText));
                 ContentChanged?.Invoke();
             }
+        }
+
+        // ------------------------------------------------------ 月历展示方式
+        /// <summary>合法取值；其它任何值（含旧配置缺失）一律回退到 left。</summary>
+        private static readonly string[] ValidMonthLayouts = { "left", "center", "card", "hidden" };
+
+        private static string NormalizeMonthLayout(string? value) =>
+            value != null && Array.IndexOf(ValidMonthLayouts, value) >= 0 ? value : "left";
+
+        /// <summary>
+        /// 壁纸月历展示方式：left / center / card / hidden。
+        /// 切换即写盘并重渲染壁纸；XAML 用 DataTrigger 绑定此值切换布局。
+        /// </summary>
+        public string MonthLayout
+        {
+            get => NormalizeMonthLayout(_store.Config.WallpaperMonthLayout);
+            set
+            {
+                var next = NormalizeMonthLayout(value);
+                if (MonthLayout == next) return;
+                _store.Config.WallpaperMonthLayout = next;
+                _store.Save();
+                OnPropertyChanged(nameof(MonthLayout));
+                OnPropertyChanged(nameof(IsMonthLeft));
+                OnPropertyChanged(nameof(IsMonthCenter));
+                OnPropertyChanged(nameof(IsMonthInCard));
+                OnPropertyChanged(nameof(IsMonthHidden));
+                ContentChanged?.Invoke();
+            }
+        }
+
+        // 单选绑定用的布尔视图：设 true 即切到对应模式，避免额外 Converter
+        public bool IsMonthLeft
+        {
+            get => MonthLayout == "left";
+            set { if (value) MonthLayout = "left"; }
+        }
+        public bool IsMonthCenter
+        {
+            get => MonthLayout == "center";
+            set { if (value) MonthLayout = "center"; }
+        }
+        public bool IsMonthInCard
+        {
+            get => MonthLayout == "card";
+            set { if (value) MonthLayout = "card"; }
+        }
+        public bool IsMonthHidden
+        {
+            get => MonthLayout == "hidden";
+            set { if (value) MonthLayout = "hidden"; }
         }
 
         // ------------------------------------------------------ 一键定位
@@ -158,12 +210,15 @@ namespace DesktopAssistant.Core
             for (var i = 0; i < 42; i++)
             {
                 var d = start.AddDays(i);
+                var term = SolarTerms.For(d);
                 list.Add(new CalendarCell
                 {
                     Date = d,
                     IsCurrentMonth = d.Month == first.Month && d.Year == first.Year,
                     IsToday = d.Date == today,
-                    IsSelected = d.Date == _date.Date
+                    IsSelected = d.Date == _date.Date,
+                    TermName = term.Name,
+                    IsTermDay = term.DayNumber == 1
                 });
             }
             _monthCells = list;
@@ -182,6 +237,38 @@ namespace DesktopAssistant.Core
         public string QuoteText => IsFocusActive
             ? LittlePrinceCalendar.RandomQuoteFor(_date, _round)
             : LittlePrinceCalendar.QuoteFor(_date);
+
+        /// <summary>
+        /// 纸卡显示用金句：在中文逗号处主动断行成两句，避免固定宽度自动换行
+        /// 把尾字（如「惜。」）挤成孤行。选最靠近中点的逗号，让两行长度接近；
+        /// 无逗号或断行后任一行过短则原样返回，交给 TextBlock 自然换行。
+        /// </summary>
+        public string QuoteDisplayText
+        {
+            get
+            {
+                var text = QuoteText;
+                if (string.IsNullOrEmpty(text)) return text;
+
+                var mid = text.Length / 2;
+                var best = -1;
+                var bestDistance = int.MaxValue;
+                for (var i = 0; i < text.Length; i++)
+                {
+                    if (text[i] != '，') continue;
+                    var distance = Math.Abs((i + 1) - mid);
+                    if (distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        best = i;
+                    }
+                }
+
+                // 无逗号，或断行后任一行不足 4 字 → 不主动断行
+                if (best < 0 || best + 1 < 4 || text.Length - best - 1 < 4) return text;
+                return text.Insert(best + 1, "\n");
+            }
+        }
 
         /// <summary>休息聚焦是否真正生效：开关开启、当前处于休息、且未在免打扰。</summary>
         public bool IsFocusActive => FocusOnBreak && _isBreak;
@@ -202,6 +289,7 @@ namespace DesktopAssistant.Core
                 OnPropertyChanged(nameof(IsBreak));
                 OnPropertyChanged(nameof(IsFocusActive));
                 OnPropertyChanged(nameof(QuoteText));
+                OnPropertyChanged(nameof(QuoteDisplayText));
                 ContentChanged?.Invoke();
             }
         }
@@ -229,6 +317,7 @@ namespace DesktopAssistant.Core
             OnPropertyChanged(nameof(WeekdayText));
             OnPropertyChanged(nameof(DayOfYearText));
             OnPropertyChanged(nameof(QuoteText));
+            OnPropertyChanged(nameof(QuoteDisplayText));
             OnPropertyChanged(nameof(IsToday));
             OnPropertyChanged(nameof(IllustrationKey));
             OnPropertyChanged(nameof(TermName));
