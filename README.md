@@ -415,7 +415,7 @@ shots/                      README 配图
 DesktopAssistant.exe --shot shots
 ```
 
-用 WPF 自身的渲染管线（`RenderTargetBitmap`）把四个页面输出为 PNG，
+用 WPF 自身的渲染管线（`RenderTargetBitmap`）把计时、设置、日历、遮罩、壁纸输出为 PNG，
 不依赖屏幕抓取，因此不受窗口遮挡与多显示器缩放影响。README 里的配图即由此生成。
 每次运行会额外写一份 `shots/shot-info.txt`，记录窗口尺寸与 DPI 缩放，便于排查布局问题。
 
