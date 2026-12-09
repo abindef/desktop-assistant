@@ -122,8 +122,8 @@ namespace DesktopAssistant.Core
         /// <summary>桌面飘雪的状态与命令入口，视图用 {Binding Snow.X} 访问。</summary>
         public SnowState Snow { get; }
 
-        /// <summary>首页插画：专注/休息两种情境，随阶段切换。</summary>
-        public string HomeIllustrationKey => IsBreak ? "Ill.PrinceRose" : "Ill.FoxWheat";
+        /// <summary>首页插画：专注/休息两种情境，与遮罩金句、壁纸聚焦、飘雪共用统一休息态。</summary>
+        public string HomeIllustrationKey => EffectiveBreak ? "Ill.PrinceRose" : "Ill.FoxWheat";
 
         // ---------------------------------------------------------- 命令
         public RelayCommand ToggleRunCommand { get; }
@@ -198,14 +198,10 @@ namespace DesktopAssistant.Core
                 CompleteAutoLock();
             }
 
-            // 桌面壁纸：跟随系统当天跨天刷新，休息期间按间隔换句
-            // 休息态在心跳里统一同步，覆盖自然结束/跳过/延后/重置所有路径
-            SyncWallpaperBreak();
+            // 统一休息态真源：三处消费方（壁纸/金句/飘雪）共用同一个布尔值，
+            // 覆盖自然结束/跳过/延后/重置/锁屏所有路径，杜绝多份判断口径漂移。
+            SyncBreakState();
             Wallpaper.Tick(now);
-            // 休息页金句：仅在实际休息且未免打扰时展示，与壁纸聚焦态同一判定
-            BreakQuote.IsBreak = _engine.Phase == TimerPhase.Break && !IsDoNotDisturb;
-            // 飘雪「休息时」模式：同一休息判定，覆盖自然结束/跳过/延后/锁屏所有路径
-            Snow.SetBreak(_engine.Phase == TimerPhase.Break && !IsDoNotDisturb);
 
             var sec = (int)Math.Ceiling(_engine.Remaining);
             if (sec != _lastSecond)
@@ -251,17 +247,31 @@ namespace DesktopAssistant.Core
 
             OnPropertyChanged(nameof(IsSystemLocked));
             OnPropertyChanged(nameof(IsDoNotDisturb));
-            SyncWallpaperBreak();
+            SyncBreakState();
             Snow.SetLocked(locked);
             SystemLockChanged?.Invoke(locked);
         }
 
         /// <summary>
-        /// 壁纸的休息聚焦态：仅在实际进入休息且未在免打扰时开启。
-        /// 锁屏期间强制关闭，避免安全桌面上还留着换句动画。
+        /// 唯一休息态真源。判定口径：处于休息阶段且不在锁屏免打扰。
+        /// 壁纸聚焦、休息页金句、飘雪「休息时」三者统一由此同步，
+        /// 避免各写一份 <c>Phase==Break &amp;&amp; !IsDoNotDisturb</c> 造成口径漂移。
         /// </summary>
-        private void SyncWallpaperBreak() =>
-            Wallpaper.IsBreak = _engine.Phase == TimerPhase.Break && !IsDoNotDisturb;
+        private bool EffectiveBreak => _engine.Phase == TimerPhase.Break && !IsDoNotDisturb;
+
+        private bool _lastEffectiveBreak;
+
+        private void SyncBreakState()
+        {
+            var value = EffectiveBreak;
+            if (value == _lastEffectiveBreak) return;   // 心跳每 200ms 调用，状态未变时零开销
+            _lastEffectiveBreak = value;
+            Wallpaper.IsBreak = value;
+            BreakQuote.IsBreak = value;
+            Snow.SetBreak(value);
+            // 主窗口插画也走统一休息态，锁屏免打扰切换时口径要同步
+            OnPropertyChanged(nameof(HomeIllustrationKey));
+        }
 
         /// <summary>
         /// 工作阶段结束。锁屏时静默跳过本轮休息：不弹遮罩、不发声、不闪任务栏，

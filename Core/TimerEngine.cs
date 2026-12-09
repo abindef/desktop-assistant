@@ -25,6 +25,7 @@ namespace DesktopAssistant.Core
     public sealed class TimerEngine
     {
         private readonly Func<double> _clock;
+        private readonly List<TimerEvent> _events = new(4);   // 复用缓冲区，避免每次心跳分配
         private double _deadline;
         private double _remaining;
         private bool _warned;
@@ -129,11 +130,15 @@ namespace DesktopAssistant.Core
             _warned = phase == TimerPhase.Break || WarnSeconds <= 0;
         }
 
-        /// <summary>推进到当前时刻，返回期间发生的事件。</summary>
+        /// <summary>
+        /// 推进到当前时刻，返回期间发生的事件。
+        /// 复用内部缓冲区（每秒调用 5 次），调用方须在下次 Advance 前消费完，不做长期持有。
+        /// </summary>
         public IReadOnlyList<TimerEvent> Advance()
         {
             var now = _clock();
-            var events = new List<TimerEvent>();
+            var events = _events;
+            events.Clear();
             if (!Running) return events;
 
             var guard = 0;

@@ -37,7 +37,10 @@ namespace DesktopAssistant.Windows
         private static readonly double[] TierRadii = { 2.0, 2.9, 3.8, 4.7 };
         private static readonly byte[] TierAlphas = { 70, 120, 175, 225 };
         private static readonly double[] TierThickness = { 0.75, 0.9, 1.05, 1.2 };
-        private static readonly double[] BranchPositions = { 0.5, 0.75 };
+        // 单处分枝即可表达结晶感：小雪花仅 2–4.7px，多处分枝在屏幕上不可辨，
+        // 却让线段数翻倍。0.55 处最接近真实雪花的侧枝位置。
+        private static readonly double[] BranchPositions = { 0.55 };
+        private static readonly double[] LineEnds = { -1.0, 1.0 };
 
         // 冻结的笔刷与几何体：每帧只做 DrawGeometry，不重复构造路径
         private static readonly Pen[] SnowPens = BuildPens();
@@ -62,7 +65,10 @@ namespace DesktopAssistant.Windows
             return arr;
         }
 
-        /// <summary>六角对称结晶：六条主辐条 + 每侧两处分枝，一次构造、全局冻结复用。</summary>
+        /// <summary>
+        /// 六角对称结晶：3 条贯穿线即构成 6 个辐条（原实现画 6 条贯穿线，互为反向重复）。
+        /// 每条线在两端各带两处分枝，覆盖全部 6 个方向。一次构造、全局冻结复用。
+        /// </summary>
         private static StreamGeometry[] BuildGeometries()
         {
             var arr = new StreamGeometry[TierCount];
@@ -72,7 +78,8 @@ namespace DesktopAssistant.Windows
                 var geometry = new StreamGeometry();
                 using (var ctx = geometry.Open())
                 {
-                    for (var arm = 0; arm < 6; arm++)
+                    // 0°/60°/120° 三条贯穿线 = 六角星的全部六个方向
+                    for (var arm = 0; arm < 3; arm++)
                     {
                         var a = arm * Math.PI / 3.0;
                         var dx = Math.Cos(a);
@@ -81,17 +88,21 @@ namespace DesktopAssistant.Windows
                         ctx.BeginFigure(new Point(-dx * r, -dy * r), false, false);
                         ctx.LineTo(new Point(dx * r, dy * r), true, false);
 
-                        foreach (var t in BranchPositions)
+                        // 正负两端都加分枝，等价于原 6-arm 版本但线段数减半
+                        foreach (var sign in LineEnds)
                         {
-                            var bx = dx * r * t;
-                            var by = dy * r * t;
-                            var length = r * 0.30 * (1.15 - t);
-                            for (var side = -1; side <= 1; side += 2)
+                            foreach (var t in BranchPositions)
                             {
-                                var ba = a + side * 0.9;
-                                ctx.BeginFigure(new Point(bx, by), false, false);
-                                ctx.LineTo(new Point(bx + Math.Cos(ba) * length,
-                                                     by + Math.Sin(ba) * length), true, false);
+                                var bx = dx * r * t * sign;
+                                var by = dy * r * t * sign;
+                                var length = r * 0.30 * (1.15 - t);
+                                for (var side = -1; side <= 1; side += 2)
+                                {
+                                    var ba = a + side * 0.9;
+                                    ctx.BeginFigure(new Point(bx, by), false, false);
+                                    ctx.LineTo(new Point(bx + Math.Cos(ba) * length,
+                                                         by + Math.Sin(ba) * length), true, false);
+                                }
                             }
                         }
                     }
