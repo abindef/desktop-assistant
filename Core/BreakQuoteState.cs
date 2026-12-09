@@ -31,6 +31,36 @@ namespace DesktopAssistant.Core
         /// <summary>当前金句；非休息态为空。</summary>
         public string Quote => _current ?? "";
 
+        /// <summary>
+        /// 显示用金句：在最靠近中点的中文逗号处断行，避免自动换行把尾字挤成孤行。
+        /// 无逗号或断行后任一行不足 4 字则原样返回。与壁纸页共用同一算法。
+        /// </summary>
+        public string QuoteDisplayText
+        {
+            get
+            {
+                var text = Quote;
+                if (text.Length == 0) return text;
+
+                var mid = text.Length / 2;
+                var best = -1;
+                var bestDistance = int.MaxValue;
+                for (var i = 0; i < text.Length; i++)
+                {
+                    if (text[i] != '，') continue;
+                    var distance = Math.Abs((i + 1) - mid);
+                    if (distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        best = i;
+                    }
+                }
+
+                if (best < 0 || best + 1 < 4 || text.Length - best - 1 < 4) return text;
+                return text.Insert(best + 1, "\n");
+            }
+        }
+
         /// <summary>是否有可展示的金句。</summary>
         public bool HasQuote => !string.IsNullOrEmpty(_current);
 
@@ -66,6 +96,7 @@ namespace DesktopAssistant.Core
             _illustrationIndex = IllustrationPicker.TrueRandom(_illustrationIndex);
 
             OnPropertyChanged(nameof(Quote));
+            OnPropertyChanged(nameof(QuoteDisplayText));
             OnPropertyChanged(nameof(HasQuote));
             OnPropertyChanged(nameof(IllustrationKey));
         }
@@ -75,6 +106,7 @@ namespace DesktopAssistant.Core
             _current = null;
             _illustrationIndex = -1;
             OnPropertyChanged(nameof(Quote));
+            OnPropertyChanged(nameof(QuoteDisplayText));
             OnPropertyChanged(nameof(HasQuote));
             OnPropertyChanged(nameof(IllustrationKey));
         }
