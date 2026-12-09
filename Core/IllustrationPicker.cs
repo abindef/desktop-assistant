@@ -26,5 +26,25 @@ namespace DesktopAssistant.Core
         /// <summary>按序号取插画资源键（休息聚焦态等场景）。</summary>
         public static string ForIndex(int index) =>
             Keys[((index % Count) + Count) % Count];
+
+        /// <summary>
+        /// 休息页插画：以「日期 + 轮次」确定性派生下标，随「换一句」联动切换。
+        /// 与金句共用同一派生思路（可复现、不联网），并避开上一幅，
+        /// 保证一次休息内相邻两次插画不重复。
+        /// </summary>
+        /// <param name="day">距基准日的天数（与 QuoteLibrary 同源）。</param>
+        /// <param name="round">换句轮次，进入休息为 0，每点一次 +1。</param>
+        /// <param name="exclude">上一幅插画下标，首次传 -1。</param>
+        public static int ForRound(int day, int round, int exclude = -1)
+        {
+            var seed = unchecked((uint)(day * 0x9E3779B1) ^ (uint)(round * 0x85EBCA6B) ^ 0x5BD1E995u);
+            var start = (int)(seed % (uint)Count);
+            for (var i = 0; i < Count; i++)
+            {
+                var idx = (start + i) % Count;
+                if (idx != exclude) return idx;
+            }
+            return start;
+        }
     }
 }
