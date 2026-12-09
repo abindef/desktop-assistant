@@ -11,9 +11,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
-    <Version>2.6.0</Version>
+    <Version>2.6.1</Version>
     <AssemblyTitle>桌面助手</AssemblyTitle>
     <Product>桌面助手 Desktop Assistant</Product>
+    <Authors>Bufan</Authors>
+    <Copyright>Author by Bufan</Copyright>
     <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
     <!-- WFAC010：WinForms 分析器建议移除 manifest 的 DPI 设置，但 WPF 依赖 PerMonitorV2 -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>

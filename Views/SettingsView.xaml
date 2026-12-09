@@ -399,6 +399,9 @@
             <TextBlock Text="{Binding VersionText, StringFormat=桌面助手 v{0} · 关闭窗口后程序仍在托盘运行}"
                        Style="{StaticResource T.Caption}" HorizontalAlignment="Center"
                        Margin="0,16,0,4" />
+            <TextBlock Text="Author by Bufan"
+                       Style="{StaticResource T.Caption}" HorizontalAlignment="Center"
+                       Margin="0,0,0,4" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
