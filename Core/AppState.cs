@@ -204,6 +204,8 @@ namespace DesktopAssistant.Core
             Wallpaper.Tick(now);
             // 休息页金句：仅在实际休息且未免打扰时展示，与壁纸聚焦态同一判定
             BreakQuote.IsBreak = _engine.Phase == TimerPhase.Break && !IsDoNotDisturb;
+            // 飘雪「休息时」模式：同一休息判定，覆盖自然结束/跳过/延后/锁屏所有路径
+            Snow.SetBreak(_engine.Phase == TimerPhase.Break && !IsDoNotDisturb);
 
             var sec = (int)Math.Ceiling(_engine.Remaining);
             if (sec != _lastSecond)
@@ -404,7 +406,7 @@ namespace DesktopAssistant.Core
             get
             {
                 var v = typeof(AppState).Assembly.GetName().Version;
-                return v == null ? "2.4.2" : $"{v.Major}.{v.Minor}.{v.Build}";
+                return v == null ? "2.5.0" : $"{v.Major}.{v.Minor}.{v.Build}";
             }
         }
 

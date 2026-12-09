@@ -49,8 +49,11 @@ namespace DesktopAssistant.Core
         public string WallpaperMonthLayout { get; set; } = "left";
 
         // ---------------------------------------------------------- 桌面飘雪
-        /// <summary>是否启用桌面飘雪悬浮层（默认关闭，功能为增强项）。</summary>
-        public bool SnowEnabled { get; set; }
+        /// <summary>
+        /// 飘雪显示时机：break（休息时，默认）/ always（所有时间）/ off（关闭）。
+        /// 由 SnowState 归一化，缺失或非法值一律回退到 break 并写回，保证未设置时默认生效。
+        /// </summary>
+        public string? SnowMode { get; set; }
 
         /// <summary>雪花粒子数量，SnowState 归一化到 20–200。默认 48：实测 60 片在透明窗整窗重绘下 CPU 偏高。</summary>
         public int SnowDensity { get; set; } = 48;

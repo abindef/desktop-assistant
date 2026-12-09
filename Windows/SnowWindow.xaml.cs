@@ -254,10 +254,16 @@ namespace DesktopAssistant.Windows
         /// <summary>启动时按配置应用一次初始状态。</summary>
         public void ApplyInitial() => ApplyState();
 
-        /// <summary>状态变化时重算：关闭则隐藏，开启则显示并按运行态决定动画或定格。</summary>
+        /// <summary>
+        /// 状态变化时重算。三态语义：
+        /// off 完全隐藏；break 在工作阶段也隐藏（开销归零），仅休息时置顶显示于遮罩之上；
+        /// always 保持非置顶桌面层行为。
+        /// </summary>
         private void ApplyState()
         {
-            if (!_state.Enabled)
+            // 「休息时」模式在工作阶段直接隐藏，不渲染也不占分层窗位图
+            if (_state.Mode == Core.SnowState.ModeOff
+                || (_state.Mode == Core.SnowState.ModeBreak && !_state.IsBreak))
             {
                 StopAnimation();
                 _watchTimer.Stop();
@@ -268,9 +274,13 @@ namespace DesktopAssistant.Windows
             CoverVirtualScreen();
             RebuildIfNeeded();
 
+            // 休息遮罩是 Topmost；「休息时」模式的浮层必须同处置顶，否则会被遮罩盖住
+            Topmost = _state.Mode == Core.SnowState.ModeBreak;
+
             if (!IsVisible) Show();
 
-            _occluded = !IsDesktopVisible();
+            // 遮挡暂停只适用于「所有时间」：休息时桌面本就被遮罩覆盖，不能据此停渲染
+            _occluded = _state.Mode == Core.SnowState.ModeAlways && !IsDesktopVisible();
             _watchTimer.Start();
             if (_state.IsActive && !_occluded) StartAnimation();
             else
@@ -282,14 +292,16 @@ namespace DesktopAssistant.Windows
 
         private void OnWatchTick(object? sender, EventArgs e)
         {
-            if (!_state.Enabled)
+            if (_state.Mode == Core.SnowState.ModeOff
+                || (_state.Mode == Core.SnowState.ModeBreak && !_state.IsBreak))
             {
                 StopAnimation();
                 _watchTimer.Stop();
+                if (IsVisible) Hide();
                 return;
             }
 
-            var occluded = !IsDesktopVisible();
+            var occluded = _state.Mode == Core.SnowState.ModeAlways && !IsDesktopVisible();
             if (occluded == _occluded) return;
             _occluded = occluded;
 

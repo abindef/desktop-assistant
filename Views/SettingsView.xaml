@@ -194,7 +194,7 @@
             <!-- 桌面飘雪 -->
             <Border Style="{StaticResource Card}" Margin="0,14,0,0">
                 <StackPanel>
-                    <TextBlock Text="桌面飘雪" Style="{StaticResource T.H2}" />
+                    <TextBlock Text="桌面飘雪 ❄" Style="{StaticResource T.H2}" />
                     <TextBlock Text="壁纸上方的轻量粒子动画，鼠标可穿透，不遮挡桌面图标"
                                Style="{StaticResource T.Caption}" Margin="0,4,0,10" />
 
@@ -204,11 +204,20 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="开启桌面飘雪" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="显示时机" Style="{StaticResource RowTitle}" />
                             <TextBlock Text="{Binding Snow.StatusText}" Style="{StaticResource RowHint}" />
                         </StackPanel>
-                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
-                                  IsChecked="{Binding Snow.Enabled, Mode=TwoWay}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
+                            <RadioButton Content="休息时" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="SnowMode" Margin="0,0,6,0"
+                                         IsChecked="{Binding Snow.IsModeBreak, Mode=TwoWay}" />
+                            <RadioButton Content="所有时间" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="SnowMode" Margin="0,0,6,0"
+                                         IsChecked="{Binding Snow.IsModeAlways, Mode=TwoWay}" />
+                            <RadioButton Content="关闭" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="SnowMode"
+                                         IsChecked="{Binding Snow.IsModeOff, Mode=TwoWay}" />
+                        </StackPanel>
                     </Grid>
 
                     <Border Style="{StaticResource Divider}" />
@@ -235,7 +244,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="帧率上限" Style="{StaticResource RowTitle}" />
-                            <TextBlock Text="15–60 帧/秒，默认 30 已足够顺滑" Style="{StaticResource RowHint}" />
+                            <TextBlock Text="15–60 帧/秒，默认 24 已足够顺滑" Style="{StaticResource RowHint}" />
                         </StackPanel>
                         <c:NumberBox Grid.Column="1" Value="{Binding Snow.Fps, Mode=TwoWay}"
                                      Minimum="15" Maximum="60" Step="5" VerticalAlignment="Center" />
@@ -265,7 +274,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="临时暂停" Style="{StaticResource RowTitle}" />
-                            <TextBlock Text="只停当前会话，重启后仍按上方开关恢复" Style="{StaticResource RowHint}" />
+                            <TextBlock Text="只停当前会话，重启后仍按上方显示时机恢复" Style="{StaticResource RowHint}" />
                         </StackPanel>
                         <Button Grid.Column="1" Content="{Binding Snow.PauseButtonText}"
                                 Command="{Binding Snow.TogglePauseCommand}" IsEnabled="{Binding Snow.Enabled}"

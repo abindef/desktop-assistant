@@ -33,7 +33,17 @@ namespace DesktopAssistant.Services
             menu.Items.Add(_breakItem);
 
             menu.Items.Add(new ToolStripSeparator());
-            _snowToggleItem = new ToolStripMenuItem("开启飘雪", null, (_, _) => _state.Snow.Toggle());
+            // 单击循环切换三种显示时机：休息时 → 所有时间 → 关闭 → 休息时
+            _snowToggleItem = new ToolStripMenuItem("飘雪：休息时", null, (_, _) =>
+            {
+                var snow = _state.Snow;
+                snow.SetMode(snow.Mode switch
+                {
+                    Core.SnowState.ModeBreak => Core.SnowState.ModeAlways,
+                    Core.SnowState.ModeAlways => Core.SnowState.ModeOff,
+                    _ => Core.SnowState.ModeBreak
+                });
+            });
             _snowPauseItem = new ToolStripMenuItem("暂停飘雪", null, (_, _) =>
             {
                 if (_state.Snow.IsPaused) _state.Snow.Resume();
@@ -68,7 +78,7 @@ namespace DesktopAssistant.Services
             // 托盘的两项飘雪菜单直接订阅 SnowState，避免与计时状态混在一起
             PropertyChangedEventHandler snowHandler = (_, e) =>
             {
-                if (e.PropertyName is nameof(Core.SnowState.Enabled) or nameof(Core.SnowState.IsActive)
+                if (e.PropertyName is nameof(Core.SnowState.Mode) or nameof(Core.SnowState.IsActive)
                     or nameof(Core.SnowState.IsPaused))
                     RefreshSnowMenu();
             };
@@ -80,11 +90,16 @@ namespace DesktopAssistant.Services
             RefreshSnowMenu();
         }
 
-        /// <summary>飘雪菜单随开关与暂停态刷新：关闭时暂停项禁用。</summary>
+        /// <summary>飘雪菜单显示当前显示时机；关闭时暂停项禁用。</summary>
         private void RefreshSnowMenu()
         {
             var snow = _state.Snow;
-            _snowToggleItem.Text = snow.Enabled ? "关闭飘雪" : "开启飘雪";
+            _snowToggleItem.Text = snow.Mode switch
+            {
+                Core.SnowState.ModeAlways => "飘雪：所有时间",
+                Core.SnowState.ModeOff => "飘雪：关闭",
+                _ => "飘雪：休息时"
+            };
             _snowPauseItem.Text = snow.PauseButtonText;
             _snowPauseItem.Enabled = snow.Enabled;
         }
