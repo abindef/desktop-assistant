@@ -12,7 +12,7 @@
             <Setter Property="MinWidth" Value="176" />
             <Setter Property="FontFamily" Value="{StaticResource FF.Base}" />
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="#FF94A3B8" />
+            <Setter Property="Foreground" Value="{StaticResource B.Dark.TextTertiary}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -21,13 +21,13 @@
                             <Grid.RenderTransform>
                                 <ScaleTransform ScaleX="1" ScaleY="1" />
                             </Grid.RenderTransform>
-                            <Border x:Name="bg" CornerRadius="12" Background="#FF16213A" />
+                            <Border x:Name="bg" CornerRadius="12" Background="{StaticResource B.Dark.Button}" />
                             <ContentPresenter Margin="20,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#FF1E2B47" />
-                                <Setter Property="Foreground" Value="#FFE2E8F0" />
+                                <Setter TargetName="bg" Property="Background" Value="{StaticResource B.Dark.ButtonHover}" />
+                                <Setter Property="Foreground" Value="{StaticResource B.Dark.TextHover}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="root" Property="RenderTransform">
@@ -46,7 +46,7 @@
         <Style x:Key="Overlay.Link" TargetType="Button">
             <Setter Property="FontFamily" Value="{StaticResource FF.Base}" />
             <Setter Property="FontSize" Value="12.5" />
-            <Setter Property="Foreground" Value="#FF7C8AA5" />
+            <Setter Property="Foreground" Value="{StaticResource B.Dark.TextTertiary}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Padding" Value="12,7" />
             <Setter Property="Template">
@@ -58,14 +58,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#1AFFFFFF" />
-                                <Setter Property="Foreground" Value="#FFCBD5E1" />
+                                <Setter TargetName="bg" Property="Background" Value="{StaticResource B.Dark.OverlayHover}" />
+                                <Setter Property="Foreground" Value="{StaticResource B.Dark.TextLinkHover}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#2AFFFFFF" />
+                                <Setter TargetName="bg" Property="Background" Value="{StaticResource B.Dark.OverlayPressed}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#FF44506B" />
+                                <Setter Property="Foreground" Value="{StaticResource B.Dark.TextDisabled}" />
                                 <Setter Property="Cursor" Value="Arrow" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -81,7 +81,7 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="FontFamily" Value="{StaticResource FF.Icon}" />
             <Setter Property="FontSize" Value="9.5" />
-            <Setter Property="Foreground" Value="#FF7C8AA5" />
+            <Setter Property="Foreground" Value="{StaticResource B.Dark.TextTertiary}" />
         </Style>
 
         <Style x:Key="Overlay.Primary" TargetType="Button">
@@ -99,8 +99,8 @@
                             <Grid.RenderTransform>
                                 <ScaleTransform ScaleX="1" ScaleY="1" />
                             </Grid.RenderTransform>
-                            <Border x:Name="bg" CornerRadius="12" Background="{StaticResource B.Break}" />
-                            <Border x:Name="overlay" CornerRadius="12" Background="#22000000" Opacity="0" />
+                            <Border x:Name="bg" CornerRadius="12" Background="{StaticResource B.BreakButtonOnDark}" />
+                            <Border x:Name="overlay" CornerRadius="12" Background="{StaticResource B.Dark.ButtonOverlay}" Opacity="0" />
                             <ContentPresenter Margin="24,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -109,7 +109,7 @@
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="overlay" Property="Opacity" Value="1" />
-                                <Setter TargetName="overlay" Property="Background" Value="#38000000" />
+                                <Setter TargetName="overlay" Property="Background" Value="{StaticResource B.Dark.ButtonOverlayPressed}" />
                                 <Setter TargetName="root" Property="RenderTransform">
                                     <Setter.Value>
                                         <ScaleTransform ScaleX="0.985" ScaleY="0.985" />
@@ -125,7 +125,7 @@
 
     <Grid x:Name="RootGrid">
         <!-- 遮罩底：完全不透明且独立于动画。淡入只作用于内容层，避免主窗口文字透出成残影 -->
-        <Rectangle Fill="#FF0B1220" />
+        <Rectangle Fill="{StaticResource B.Dark.Surface}" />
 
         <!-- 内容整体放大：以留白而非色块组织层级。小屏保持原尺寸不缩小，大屏按上限放大 -->
         <Viewbox x:Name="OverlayContent" Stretch="Uniform" StretchDirection="UpOnly" MaxWidth="1000" MaxHeight="880"
@@ -134,17 +134,18 @@
 
             <!-- 层级一 · 引导语：轻声提示，与计时器之间留出充分呼吸 -->
             <TextBlock Text="起身走动、远眺放松，或闭眼静息片刻" FontFamily="{StaticResource FF.Base}"
-                       FontSize="17" Foreground="#FF8494AD" HorizontalAlignment="Center" Margin="0,0,0,34" />
+                       FontSize="{StaticResource FS.Lead}" Foreground="{StaticResource B.Dark.TextSecondary}"
+                       HorizontalAlignment="Center" Margin="0,0,0,34" />
 
             <!-- 层级二 · 倒计时：页面唯一焦点，做大做强 -->
             <TextBlock Text="{Binding RemainingText}" FontFamily="{StaticResource FF.Numeric}"
-                       FontSize="112" FontWeight="SemiBold" Foreground="#FF34D399"
+                       FontSize="{StaticResource FS.Hero}" FontWeight="SemiBold" Foreground="{StaticResource B.BreakOnDark}"
                        HorizontalAlignment="Center" Margin="0,0,0,20" />
 
             <!-- 进度条：紧贴计时器，宽度收敛以维持精致感 -->
-            <Border Width="440" Height="5" CornerRadius="3" Background="#FF1B2941"
+            <Border Width="440" Height="5" CornerRadius="3" Background="{StaticResource B.Dark.Track}"
                     HorizontalAlignment="Center" ClipToBounds="True">
-                <Border Background="{StaticResource B.Break}" CornerRadius="3"
+                <Border Background="{StaticResource B.BreakOnDark}" CornerRadius="3"
                         RenderTransformOrigin="0,0">
                     <Border.RenderTransform>
                         <ScaleTransform ScaleX="{Binding Progress}" />
@@ -154,7 +155,8 @@
 
             <!-- 层级三 · 金句：轻盈卡片 + 大内边距，不靠边框压迫内容 -->
             <Border Width="560" HorizontalAlignment="Center" Margin="0,52,0,0"
-                    Padding="30,32" Background="#FF131E32" CornerRadius="22">
+                    Padding="30,32" Background="{StaticResource B.Dark.Card}"
+                    CornerRadius="{StaticResource R.HeroCard}">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed" />
@@ -168,15 +170,16 @@
                 <StackPanel HorizontalAlignment="Center">
                     <!-- 插画：小王子场景，随金句随机切换 -->
                     <Border Width="184" Height="106" CornerRadius="12" ClipToBounds="True"
-                            HorizontalAlignment="Center" Background="#FF0F1929">
+                            HorizontalAlignment="Center" Background="{StaticResource B.Dark.CardInner}">
                         <ContentControl Style="{StaticResource Ill.Host}"
                                         Tag="{Binding BreakQuote.IllustrationKey}" />
                     </Border>
 
                     <!-- 金句：情感主体，行高充分 -->
                     <TextBlock Text="{Binding BreakQuote.QuoteDisplayText}" FontFamily="{StaticResource FF.Base}"
-                               FontSize="22" LineHeight="38" TextWrapping="Wrap" TextAlignment="Center"
-                               Foreground="#FFF1F5F9" Margin="0,26,0,0" />
+                               FontSize="{StaticResource FS.Quote}" LineHeight="38" TextWrapping="Wrap"
+                               TextAlignment="Center" Foreground="{StaticResource B.Dark.TextPrimary}"
+                               Margin="0,26,0,0" />
 
                     <!-- 署名 + 换一句同行：减少一次垂直堆叠，视觉更松弛 -->
                     <Grid Width="420" HorizontalAlignment="Center" Margin="0,24,0,0">
@@ -186,7 +189,8 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="1" Text="——《小王子》" FontFamily="{StaticResource FF.Base}"
-                                   FontSize="12.5" Foreground="#FF7C8AA5" VerticalAlignment="Center" />
+                                   FontSize="12.5" Foreground="{StaticResource B.Dark.TextTertiary}"
+                                   VerticalAlignment="Center" />
                         <Button Grid.Column="2" Content="换一句 ↻" Command="{Binding BreakQuote.NextCommand}"
                                 Style="{StaticResource Overlay.Link}" HorizontalAlignment="Right"
                                 Padding="10,5" FontSize="12" />
@@ -209,7 +213,8 @@
 
             <!-- 系统说明：最低信息层级，与操作区留出呼吸 -->
             <TextBlock Text="休息期间会暂时覆盖屏幕，结束后自动回到专注模式" FontSize="12"
-                       Foreground="#FF48566E" HorizontalAlignment="Center" Margin="0,32,0,0" />
+                       Foreground="{StaticResource B.Dark.TextQuaternary}"
+                       HorizontalAlignment="Center" Margin="0,32,0,0" />
             </StackPanel>
         </Viewbox>
 

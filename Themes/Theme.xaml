@@ -36,6 +36,32 @@
     <Color x:Key="C.Danger">#FFDC2626</Color>
     <Color x:Key="C.Disabled">#FFEDF0F6</Color>
 
+    <!-- 深色场景色板（沉浸休息遮罩专用）
+         对比度按 WCAG 2.1 实测，均在 #0B1220 底上达到正文 4.5:1：
+         TextPrimary 15.2 / TextSecondary 6.08 / TextTertiary 5.38 / TextQuaternary 4.68 -->
+    <Color x:Key="C.Dark.Surface">#FF0B1220</Color>
+    <Color x:Key="C.Dark.Card">#FF131E32</Color>
+    <Color x:Key="C.Dark.CardInner">#FF0F1929</Color>
+    <Color x:Key="C.Dark.Button">#FF16213A</Color>
+    <Color x:Key="C.Dark.ButtonHover">#FF1E2B47</Color>
+    <Color x:Key="C.Dark.Track">#FF1B2941</Color>
+    <Color x:Key="C.Dark.TextPrimary">#FFF1F5F9</Color>
+    <Color x:Key="C.Dark.TextHover">#FFE2E8F0</Color>
+    <Color x:Key="C.Dark.TextLinkHover">#FFCBD5E1</Color>
+    <Color x:Key="C.Dark.TextSecondary">#FF8494AD</Color>
+    <Color x:Key="C.Dark.TextTertiary">#FF7C8AA5</Color>
+    <Color x:Key="C.Dark.TextQuaternary">#FF718099</Color>
+    <Color x:Key="C.Dark.TextDisabled">#FF44506B</Color>
+    <!-- 交互蒙层：悬停/按下的半透明叠加，保持原有透明度 -->
+    <Color x:Key="C.Dark.OverlayHover">#1AFFFFFF</Color>
+    <Color x:Key="C.Dark.OverlayPressed">#2AFFFFFF</Color>
+    <Color x:Key="C.Dark.ButtonOverlay">#22000000</Color>
+    <Color x:Key="C.Dark.ButtonOverlayPressed">#38000000</Color>
+    <!-- 休息绿在深色场景的统一语义：#34D399 用于强调文字/图形（9.74:1），
+         主按钮承载白字需更深底色，用 #0A855C（4.64:1）-->
+    <Color x:Key="C.BreakOnDark">#FF34D399</Color>
+    <Color x:Key="C.BreakButtonOnDark">#FF0A855C</Color>
+
     <!-- 画刷 -->
     <SolidColorBrush x:Key="B.Surface" Color="{StaticResource C.Surface}" />
     <SolidColorBrush x:Key="B.Card" Color="{StaticResource C.Card}" />
@@ -65,12 +91,36 @@
     <SolidColorBrush x:Key="B.Danger" Color="{StaticResource C.Danger}" />
     <SolidColorBrush x:Key="B.Disabled" Color="{StaticResource C.Disabled}" />
 
+    <!-- 深色场景画刷 -->
+    <SolidColorBrush x:Key="B.Dark.Surface" Color="{StaticResource C.Dark.Surface}" />
+    <SolidColorBrush x:Key="B.Dark.Card" Color="{StaticResource C.Dark.Card}" />
+    <SolidColorBrush x:Key="B.Dark.CardInner" Color="{StaticResource C.Dark.CardInner}" />
+    <SolidColorBrush x:Key="B.Dark.Button" Color="{StaticResource C.Dark.Button}" />
+    <SolidColorBrush x:Key="B.Dark.ButtonHover" Color="{StaticResource C.Dark.ButtonHover}" />
+    <SolidColorBrush x:Key="B.Dark.Track" Color="{StaticResource C.Dark.Track}" />
+    <SolidColorBrush x:Key="B.Dark.TextPrimary" Color="{StaticResource C.Dark.TextPrimary}" />
+    <SolidColorBrush x:Key="B.Dark.TextHover" Color="{StaticResource C.Dark.TextHover}" />
+    <SolidColorBrush x:Key="B.Dark.TextLinkHover" Color="{StaticResource C.Dark.TextLinkHover}" />
+    <SolidColorBrush x:Key="B.Dark.TextSecondary" Color="{StaticResource C.Dark.TextSecondary}" />
+    <SolidColorBrush x:Key="B.Dark.TextTertiary" Color="{StaticResource C.Dark.TextTertiary}" />
+    <SolidColorBrush x:Key="B.Dark.TextQuaternary" Color="{StaticResource C.Dark.TextQuaternary}" />
+    <SolidColorBrush x:Key="B.Dark.TextDisabled" Color="{StaticResource C.Dark.TextDisabled}" />
+    <SolidColorBrush x:Key="B.Dark.OverlayHover" Color="{StaticResource C.Dark.OverlayHover}" />
+    <SolidColorBrush x:Key="B.Dark.OverlayPressed" Color="{StaticResource C.Dark.OverlayPressed}" />
+    <SolidColorBrush x:Key="B.Dark.ButtonOverlay" Color="{StaticResource C.Dark.ButtonOverlay}" />
+    <SolidColorBrush x:Key="B.Dark.ButtonOverlayPressed" Color="{StaticResource C.Dark.ButtonOverlayPressed}" />
+    <SolidColorBrush x:Key="B.BreakOnDark" Color="{StaticResource C.BreakOnDark}" />
+    <SolidColorBrush x:Key="B.BreakButtonOnDark" Color="{StaticResource C.BreakButtonOnDark}" />
+
     <!-- 字体 -->
     <FontFamily x:Key="FF.Base">Microsoft YaHei UI, Segoe UI</FontFamily>
     <FontFamily x:Key="FF.Numeric">Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI</FontFamily>
     <FontFamily x:Key="FF.Icon">Segoe MDL2 Assets</FontFamily>
 
     <sys:Double x:Key="FS.Display">46</sys:Double>
+    <sys:Double x:Key="FS.Hero">112</sys:Double>
+    <sys:Double x:Key="FS.Quote">22</sys:Double>
+    <sys:Double x:Key="FS.Lead">17</sys:Double>
     <sys:Double x:Key="FS.H1">20</sys:Double>
     <sys:Double x:Key="FS.H2">15</sys:Double>
     <sys:Double x:Key="FS.Body">13</sys:Double>
@@ -80,6 +130,7 @@
     <CornerRadius x:Key="R.Window">14</CornerRadius>
     <CornerRadius x:Key="R.Card">14</CornerRadius>
     <CornerRadius x:Key="R.Control">10</CornerRadius>
+    <CornerRadius x:Key="R.HeroCard">22</CornerRadius>
     <CornerRadius x:Key="R.Pill">999</CornerRadius>
 
     <!-- 阴影：卡片/浮层 -->
