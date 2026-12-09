@@ -79,10 +79,9 @@ namespace DesktopAssistant.Dev
                 // 壁纸：指定要显示的日期后渲染，验证纸卡定位与内容
                 state.Wallpaper.Pin(new DateTime(2027, 1, 1));
                 await Task.Delay(320);
-                wallpaper.Show();
-                wallpaper.UpdateLayout();
+                wallpaper.PrepareForRender(
+                    SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
                 Save(wallpaper, Path.Combine(dir, "shot-wallpaper.png"));
-                wallpaper.Hide();
 
                 await File.WriteAllTextAsync(Path.Combine(dir, "shot-info.txt"),
                     $"窗口 DIP 尺寸    : {main.ActualWidth} x {main.ActualHeight}\n" +

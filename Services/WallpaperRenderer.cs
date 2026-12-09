@@ -9,23 +9,24 @@ using DesktopAssistant.Core;
 namespace DesktopAssistant.Services
 {
     /// <summary>
-    /// 把日历窗口离屏渲染成物理分辨率位图，设为系统桌面壁纸。
+    /// 把日历画布离屏渲染成物理分辨率位图，设为系统桌面壁纸。
     ///
     /// DPI / 分辨率处理（本机 3840x2160 @150% => 2560x1440 DIP）：
     /// - 先取当前用户桌面真实像素尺寸，按长边封顶 2560 得到输出像素。
-    /// - 渲染 DPI = 96 * 输出像素 / 窗口 DIP，保证 RenderTargetBitmap 的
-    ///   逻辑画布与窗口 DIP 尺寸一致；否则右侧纸卡会被裁掉（v2.5.5 的 bug）。
-    /// - 直接从窗口 Visual 渲染，无需窗口显示在屏幕上。
+    /// - 渲染 DPI = 96 * 输出像素 / 画布 DIP，保证 RenderTargetBitmap 的
+    ///   逻辑画布与画布 DIP 尺寸一致；否则右侧纸卡会被裁掉（v2.5.5 的 bug）。
+    /// - v2.6.0：宿主由 AllowsTransparency 分层窗口改为离屏 UserControl，
+    ///   不再是 HWND / 双缓冲位图，渲染前后无需 Show/Hide。
     /// </summary>
     public sealed class WallpaperRenderer
     {
-        private readonly Window _window;
+        private readonly FrameworkElement _canvas;
         private readonly object _gate = new();
         private bool _busy;
 
-        public WallpaperRenderer(Window window)
+        public WallpaperRenderer(FrameworkElement canvas)
         {
-            _window = window;
+            _canvas = canvas;
         }
 
         /// <summary>
@@ -75,7 +76,7 @@ namespace DesktopAssistant.Services
             }
         }
 
-        /// <summary>离屏渲染：先取当前桌面分辨率，再按与窗口 DIP 匹配的 DPI 输出位图。</summary>
+        /// <summary>离屏渲染：先取当前桌面分辨率，再按与画布 DIP 匹配的 DPI 输出位图。</summary>
         private void RenderToBmp(string path)
         {
             // 1) 当前用户桌面真实像素尺寸（跨屏时取整个虚拟桌面）
@@ -83,12 +84,11 @@ namespace DesktopAssistant.Services
             var desktopH = GetSystemMetrics(SM_CYVIRTUALSCREEN);
             if (desktopW <= 0 || desktopH <= 0)
             {
-                var d = VisualTreeHelper.GetDpi(_window);
-                desktopW = (int)Math.Round(SystemParameters.VirtualScreenWidth * d.DpiScaleX);
-                desktopH = (int)Math.Round(SystemParameters.VirtualScreenHeight * d.DpiScaleY);
+                desktopW = (int)Math.Round(SystemParameters.VirtualScreenWidth);
+                desktopH = (int)Math.Round(SystemParameters.VirtualScreenHeight);
             }
 
-            // 2) 窗口布局尺寸（DIP）——WallpaperWindow.PrepareForRender 亦按此设置
+            // 2) 画布布局尺寸（DIP）——离屏 UserControl 按此 Measure/Arrange
             var dipW = Math.Max(1.0, SystemParameters.VirtualScreenWidth);
             var dipH = Math.Max(1.0, SystemParameters.VirtualScreenHeight);
 
@@ -98,9 +98,9 @@ namespace DesktopAssistant.Services
             var pxW = Math.Max(1, (int)Math.Round(desktopW * k));
             var pxH = Math.Max(1, (int)Math.Round(desktopH * k));
 
-            // 4) 关键：渲染 DPI 必须让逻辑画布 == 窗口 DIP 尺寸。
+            // 4) 关键：渲染 DPI 必须让逻辑画布 == 画布 DIP 尺寸。
             //    RenderTargetBitmap 的 (pxW, pxH, dpiX, dpiY) 中逻辑 DIP = px / (dpi/96)。
-            //    旧代码 px=2560 但 dpi=144 => 逻辑画布仅 1707 DIP，而窗口 2560 DIP，
+            //    旧代码 px=2560 但 dpi=144 => 逻辑画布仅 1707 DIP，而画布 2560 DIP，
             //    右侧纸卡被裁到画布之外。改用 96*px/dip 后两者恒等，任意分辨率/DPI 均不裁剪。
             var renderDpiX = 96.0 * pxW / dipW;
             var renderDpiY = 96.0 * pxH / dipH;
@@ -108,24 +108,27 @@ namespace DesktopAssistant.Services
                 $"desktop={desktopW}x{desktopH} dip={dipW:0}x{dipH:0} " +
                 $"out={pxW}x{pxH} dpi={renderDpiX:0.#}x{renderDpiY:0.#}");
 
-            // 按虚拟桌面 DIP 尺寸布局，确保 Viewbox / 纸卡定位完成
-            if (_window is Windows.WallpaperWindow wallpaper)
-                wallpaper.PrepareForRender();
-            _window.UpdateLayout();
+            // 显式布局离屏画布，确保 Viewbox / 纸卡定位完成（无需 Show，无 HWND）
+            if (_canvas is Windows.WallpaperWindow wallpaper)
+                wallpaper.PrepareForRender(dipW, dipH);
+            else
+            {
+                _canvas.Measure(new Size(dipW, dipH));
+                _canvas.Arrange(new Rect(0, 0, dipW, dipH));
+                _canvas.UpdateLayout();
+            }
 
             // RenderTargetBitmap 落在 LOH 且不可 Dispose；降分辨率是降低 LOH 压力的主要手段
             var bmp = new RenderTargetBitmap(pxW, pxH, renderDpiX, renderDpiY,
                 PixelFormats.Pbgra32);
-            bmp.Render(_window);
+            bmp.Render(_canvas);
             // PNG 无损且体积远小于 BMP（原 32MB → 约 1–3MB），Windows 壁纸原生支持
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(bmp));
             using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read))
                 encoder.Save(stream);
             // 位图与编码器随方法返回脱离作用域，由 GC 回收；降分辨率已显著降低 LOH 单对象体积
-
-            // 渲染完成后隐藏离屏窗口，避免长期占用窗口资源
-            _window.Hide();
+            // 无窗口可 Hide：UserControl 不占用任何渲染资源，随方法返回即可被 GC 回收
         }
 
         private static bool IsOurWallpaper(string path) =>

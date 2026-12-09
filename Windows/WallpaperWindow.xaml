@@ -1,11 +1,15 @@
-<Window x:Class="DesktopAssistant.Windows.WallpaperWindow"
+<!--
+  离屏渲染画布：不是 Window，只是一个有尺寸的 UserControl。
+  v2.6.0 前是 AllowsTransparency 分层窗口，WPF 为其分配 3840×2160 双缓冲
+  （约 66MB 常驻）。改为纯 UserControl 后由 Renderer 直接 Measure/Arrange +
+  RenderTargetBitmap.Render，视觉树与全部绑定/样式不变，但不再有任何 HWND。
+-->
+<UserControl x:Class="DesktopAssistant.Windows.WallpaperWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ShowInTaskbar="False" Focusable="False" IsHitTestVisible="False"
-        ResizeMode="NoResize">
+        Background="Transparent" Focusable="False" IsHitTestVisible="False">
 
-    <Window.Resources>
+    <UserControl.Resources>
         <SolidColorBrush x:Key="W.Paper" Color="#FFFBF5E7" />
         <SolidColorBrush x:Key="W.PaperEdge" Color="#FFE8D8B4" />
         <SolidColorBrush x:Key="W.Gold" Color="#FFB08C3F" />
@@ -128,7 +132,7 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-    </Window.Resources>
+    </UserControl.Resources>
 
     <!--
       固定 1600×900 设计画布 + 整体等比缩放：
@@ -563,4 +567,4 @@
             </Grid>
         </Grid>
     </Viewbox>
-</Window>
+</UserControl>

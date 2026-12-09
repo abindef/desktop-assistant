@@ -1,19 +1,22 @@
 using System;
-using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using DesktopAssistant.Core;
 
 namespace DesktopAssistant.Windows
 {
     /// <summary>
     /// 桌面撕台日历：一张当日纸卡。
-    /// 作为离屏渲染源使用——由 WallpaperRenderer 把它的视觉树渲染成位图并设为系统壁纸。
-    /// 不显示、不挂接桌面层、不接收交互。
+    /// 离屏渲染画布（UserControl，非 Window）——由 WallpaperRenderer 显式
+    /// Measure/Arrange 后用 RenderTargetBitmap 渲染成位图并设为系统壁纸。
+    /// 不显示、不挂接桌面层、不接收交互、不创建任何 HWND。
+    ///
+    /// v2.6.0：原为 AllowsTransparency 分层窗口，WPF 按物理分辨率分配
+    /// 3840×2160 双缓冲约 66MB 且 Hide() 不释放，是壁纸常驻 +167MB 的主因。
+    /// 改为纯 UserControl 后视觉树与绑定不变，仅渲染时短暂布局。
     /// </summary>
-    public partial class WallpaperWindow : Window
+    public partial class WallpaperWindow : UserControl
     {
-        private bool _forceClose;
-
         public WallpaperWindow(AppState state)
         {
             InitializeComponent();
@@ -21,38 +24,25 @@ namespace DesktopAssistant.Windows
         }
 
         /// <summary>
-        /// 把窗口放到屏幕外并显示，激活完整视觉树供 RenderTargetBitmap 渲染。
-        /// 位置 -32000 在所有显示器之外，用户看不到；渲染完由 Renderer 调用 Hide()。
-        /// WPF 对从未 Show 过的透明窗口离屏渲染会输出全黑，必须在 Show 状态下渲染。
+        /// 按给定 DIP 尺寸布局画布，供 RenderTargetBitmap 渲染。
+        /// 不再 Show 窗口，也不在屏幕上占位；渲染完无需 Hide。
         /// </summary>
-        public void PrepareForRender()
+        public void PrepareForRender(double dipWidth, double dipHeight)
         {
-            Width = SystemParameters.VirtualScreenWidth;
-            Height = SystemParameters.VirtualScreenHeight;
-            WindowStartupLocation = WindowStartupLocation.Manual;
-
-            // 放到所有显示器之外（负坐标），渲染期间也不出现在屏幕上
-            Left = -32000;
-            Top = -32000;
-
-            if (!IsVisible) Show();
+            dipWidth = Math.Max(1, dipWidth);
+            dipHeight = Math.Max(1, dipHeight);
+            Width = dipWidth;
+            Height = dipHeight;
+            Measure(new Size(dipWidth, dipHeight));
+            Arrange(new Rect(0, 0, dipWidth, dipHeight));
             UpdateLayout();
         }
 
-        protected override void OnClosing(CancelEventArgs e)
-        {
-            if (!_forceClose)
-            {
-                e.Cancel = true;
-                return;
-            }
-            base.OnClosing(e);
-        }
-
+        /// <summary>
+        /// 退出流程兼容方法：UserControl 无需关闭，保留空实现供 App 调用。
+        /// </summary>
         public void ForceClose()
         {
-            _forceClose = true;
-            try { Close(); } catch { /* 退出阶段忽略 */ }
         }
     }
 }
