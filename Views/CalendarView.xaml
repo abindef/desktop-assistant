@@ -48,10 +48,11 @@
                                                Visibility="Collapsed" Margin="0,-1,0,0" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding TodayMark}" x:Name="todayMark"
-                                           FontFamily="Segoe UI Symbol, Arial" FontSize="10"
+                                           FontFamily="Segoe UI Emoji, Segoe UI Symbol, Arial" FontSize="12"
                                            Foreground="{StaticResource Cal.TodayInk}"
                                            HorizontalAlignment="Right" VerticalAlignment="Top"
-                                           Margin="0,-1,1,0" Visibility="Collapsed" />
+                                           IsHitTestVisible="False" Focusable="False"
+                                           Margin="0,-2,1,0" Visibility="Collapsed" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -65,7 +66,7 @@
                             <DataTrigger Binding="{Binding IsTermDay}" Value="True">
                                 <Setter TargetName="termLabel" Property="Visibility" Value="Visible" />
                             </DataTrigger>
-                            <!-- 今天：显示右上角 ♥ / ★ 角标 -->
+                            <!-- 今天：显示右上角趣味符号角标 -->
                             <DataTrigger Binding="{Binding IsToday}" Value="True">
                                 <Setter TargetName="todayMark" Property="Visibility" Value="Visible" />
                             </DataTrigger>

@@ -19,7 +19,7 @@
         <SolidColorBrush x:Key="W.Muted" Color="#FF606A7D" />
         <!-- #9 辅助信息深一档：节气提示语专用，比 W.Muted 更清晰但不抢金句 -->
         <SolidColorBrush x:Key="W.MutedStrong" Color="#FF465166" />
-        <!-- 今天高亮：淡玫瑰底 + 玫瑰红数字 + 右上角随机角标 -->
+        <!-- 今天高亮：淡玫瑰底 + 玫瑰红数字 + 右上角趣味角标 -->
         <SolidColorBrush x:Key="W.Today" Color="#26B56E69" />
         <SolidColorBrush x:Key="W.TodayInk" Color="#FFC0564B" />
         <FontFamily x:Key="W.Serif">Songti SC, STSong, SimSun, serif</FontFamily>
@@ -69,12 +69,14 @@
             <Setter Property="Opacity" Value="0.55" />
         </Style>
 
-        <!-- 今天角标（♥ / ★）：右上角小符号，仅今天显示 -->
+        <!-- 今天角标：右上角装饰符号，仅今天显示；字体优先使用 Segoe UI Emoji 以避免彩色 emoji 变方框 -->
         <Style x:Key="W.TodayMark" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI Symbol, Arial" />
-            <Setter Property="FontSize" Value="9" />
+            <Setter Property="FontFamily" Value="Segoe UI Emoji, Segoe UI Symbol, Arial" />
+            <Setter Property="FontSize" Value="11" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Focusable" Value="False" />
             <Setter Property="Visibility" Value="Collapsed" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsToday}" Value="True">
@@ -84,7 +86,7 @@
         </Style>
         <!-- 卡内月历的今天角标：米黄底上用玫瑰红，字号更小 -->
         <Style x:Key="W.TodayMarkInk" TargetType="TextBlock" BasedOn="{StaticResource W.TodayMark}">
-            <Setter Property="FontSize" Value="7" />
+            <Setter Property="FontSize" Value="8.5" />
             <Setter Property="Foreground" Value="{StaticResource W.TodayInk}" />
         </Style>
 

@@ -18,7 +18,7 @@ namespace DesktopAssistant.Core
         public string TermName { get; init; } = "";
         /// <summary>该日期是否恰为节气交节的当天（第 1 天），用于醒目标记。</summary>
         public bool IsTermDay { get; init; }
-        /// <summary>今天角标符号（♥ / ★），按日期确定性选择；仅今天一格显示。</summary>
+        /// <summary>今天角标符号（趣味符号池），按日期确定性选择；仅今天一格显示。</summary>
         public string TodayMark { get; init; } = "";
     }
 
