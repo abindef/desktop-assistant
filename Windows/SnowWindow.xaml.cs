@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using DesktopAssistant.Core;
 
 namespace DesktopAssistant.Windows
@@ -30,12 +31,12 @@ namespace DesktopAssistant.Windows
             public int Bucket;        // 透明度分档
         }
 
-        // 冻结的半透明白色笔刷分档，避免每帧为每片雪花分配对象
+        // 4 档冻结笔刷：档位越多，DrawingContext 状态切换越频繁；4 档足以表达景深
         private static readonly SolidColorBrush[] SnowBrushes = BuildBrushes();
 
         private static SolidColorBrush[] BuildBrushes()
         {
-            byte[] alphas = { 58, 88, 118, 150, 182, 214 };
+            byte[] alphas = { 76, 124, 172, 220 };
             var arr = new SolidColorBrush[alphas.Length];
             for (var i = 0; i < alphas.Length; i++)
             {
@@ -61,7 +62,10 @@ namespace DesktopAssistant.Windows
                 _flakes.Add(NewFlake(width, height, spawnAnywhere: true));
         }
 
-        /// <summary>按目标帧率推进一次物理：垂直匀速 + 水平正弦摆动，越界后从顶部重生。</summary>
+        /// <summary>
+        /// 按目标帧率推进一次物理：垂直匀速 + 水平正弦摆动，越界后从顶部重生。
+        /// 水平越界检查前置到物理步，绘制循环只负责画，减少每帧分支。
+        /// </summary>
         internal void Step(double dt, double width, double height)
         {
             if (width <= 0 || height <= 0) return;
@@ -82,8 +86,13 @@ namespace DesktopAssistant.Windows
                     f.SwayFreq = fresh.SwayFreq;
                     f.Phase = fresh.Phase;
                     f.Bucket = fresh.Bucket;
-                    f.X = f.BaseX;
+                    f.X = fresh.X;
+                    continue;
                 }
+
+                // 窗口尺寸变化后把水平中心拉回可视区，避免雪花短暂不可见
+                if (f.BaseX < 0 || f.BaseX > width)
+                    f.BaseX = _random.NextDouble() * width;
             }
         }
 
@@ -91,6 +100,8 @@ namespace DesktopAssistant.Windows
         {
             var radius = 1.1 + _random.NextDouble() * 2.6;              // 1.1–3.7
             var baseX = _random.NextDouble() * width;
+            // 半径越大越亮：4 档线性映射，强化近大远小的层次且无需额外绘制
+            var bucket = Math.Clamp((int)((radius - 1.1) / 2.6 * 4), 0, 3);
             return new Flake
             {
                 BaseX = baseX,
@@ -101,27 +112,17 @@ namespace DesktopAssistant.Windows
                 SwayAmp = 6 + _random.NextDouble() * 22,                // 6–28 px
                 SwayFreq = 0.4 + _random.NextDouble() * 0.9,            // 0.4–1.3 rad/s
                 Phase = _random.NextDouble() * Math.PI * 2,
-                Bucket = Math.Clamp((int)Math.Round((radius - 1.0) * 1.6 + _random.NextDouble() * 1.5 - 0.5), 0, 5)
+                Bucket = bucket
             };
         }
 
         protected override void OnRender(DrawingContext dc)
         {
             base.OnRender(dc);
-            var w = ActualWidth;
-            var h = ActualHeight;
-            if (w <= 0 || h <= 0) return;
-
-            // 水平越界时把雪花拉回可视区，避免窗口尺寸变化后短暂不可见
-            foreach (var f in _flakes)
-            {
-                if (f.BaseX < 0 || f.BaseX > w) f.BaseX = _random.NextDouble() * w;
-            }
+            if (ActualWidth <= 0 || ActualHeight <= 0) return;
 
             foreach (var f in _flakes)
-            {
                 dc.DrawEllipse(SnowBrushes[f.Bucket], null, new Point(f.X, f.Y), f.Radius, f.Radius);
-            }
         }
     }
 
@@ -129,6 +130,7 @@ namespace DesktopAssistant.Windows
     /// 桌面飘雪悬浮层：覆盖虚拟桌面的透明窗，鼠标穿透、不抢焦点、不进任务栏。
     /// 层级为非置顶——位于壁纸与桌面图标之上、普通应用窗口之下，
     /// 因此只在"看见桌面"时飘雪，打开应用后被自然遮住，不干扰工作。
+    /// 优化：被最大化应用窗口完全遮挡时停止渲染循环，回到桌面再恢复。
     /// </summary>
     public partial class SnowWindow : Window
     {
@@ -138,8 +140,16 @@ namespace DesktopAssistant.Windows
         private const int WS_EX_NOACTIVATE = 0x08000000;
 
         private readonly SnowState _state;
+        private readonly bool _forceRender;          // 开发测量用：忽略遮挡暂停
         private readonly Stopwatch _clock = Stopwatch.StartNew();
+        private readonly DispatcherTimer _renderTimer = new(DispatcherPriority.Render);
+        private readonly DispatcherTimer _watchTimer = new(DispatcherPriority.ApplicationIdle)
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+
         private bool _animating;
+        private bool _occluded;
         private bool _allowClose;
         private double _lastFrame;
         private double _width;
@@ -148,14 +158,26 @@ namespace DesktopAssistant.Windows
         private double _builtWidth = -1;
         private double _builtHeight = -1;
 
-        public SnowWindow(SnowState state)
+        public SnowWindow(SnowState state, bool forceRender = false)
         {
             _state = state;
+            _forceRender = forceRender;
             InitializeComponent();
 
+            _renderTimer.Tick += OnRenderTick;
+            _watchTimer.Tick += OnWatchTick;
             Closing += (_, e) => e.Cancel = !_allowClose;
             _state.AvailabilityChanged += ApplyState;
             SourceInitialized += OnSourceInitialized;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Rect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
         }
 
         [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
@@ -169,6 +191,18 @@ namespace DesktopAssistant.Windows
 
         [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW", SetLastError = true)]
         private static extern IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetClassNameW")]
+        private static extern int GetClassName(IntPtr hWnd, StringBuilder className, int maxCount);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsZoomed(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
 
         private static int GetExStyle(IntPtr hwnd) => IntPtr.Size == 8
             ? GetWindowLongPtr64(hwnd, GWL_EXSTYLE).ToInt32()
@@ -195,6 +229,28 @@ namespace DesktopAssistant.Windows
             }
         }
 
+        /// <summary>
+        /// 桌面是否可见：前台是桌面类、或窗口未最大化、或最大化窗口未覆盖整个虚拟桌面时，
+        /// 雪花至少部分可见，应继续渲染。多显示器下单一最大化窗口通常不覆盖全部屏幕。
+        /// </summary>
+        private bool IsDesktopVisible()
+        {
+            if (_forceRender) return true;
+            var fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero) return true;
+
+            var sb = new StringBuilder(64);
+            GetClassName(fg, sb, sb.Capacity);
+            var cls = sb.ToString();
+            if (cls is "Progman" or "WorkerW" or "SHELLDLL_DefView") return true;
+            if (!IsZoomed(fg)) return true;
+
+            if (!GetWindowRect(fg, out var r)) return true;
+            var w = r.Right - r.Left;
+            var h = r.Bottom - r.Top;
+            return !(w >= _width * 0.95 && h >= _height * 0.95);
+        }
+
         /// <summary>启动时按配置应用一次初始状态。</summary>
         public void ApplyInitial() => ApplyState();
 
@@ -204,6 +260,7 @@ namespace DesktopAssistant.Windows
             if (!_state.Enabled)
             {
                 StopAnimation();
+                _watchTimer.Stop();
                 if (IsVisible) Hide();
                 return;
             }
@@ -212,12 +269,32 @@ namespace DesktopAssistant.Windows
             RebuildIfNeeded();
 
             if (!IsVisible) Show();
-            if (_state.IsActive) StartAnimation();
+
+            _occluded = !IsDesktopVisible();
+            _watchTimer.Start();
+            if (_state.IsActive && !_occluded) StartAnimation();
             else
             {
-                StopAnimation();                 // 暂停/锁屏：定格最后一帧
+                StopAnimation();                 // 暂停/锁屏/遮挡：定格最后一帧
                 Canvas.InvalidateVisual();
             }
+        }
+
+        private void OnWatchTick(object? sender, EventArgs e)
+        {
+            if (!_state.Enabled)
+            {
+                StopAnimation();
+                _watchTimer.Stop();
+                return;
+            }
+
+            var occluded = !IsDesktopVisible();
+            if (occluded == _occluded) return;
+            _occluded = occluded;
+
+            if (occluded) StopAnimation();
+            else if (_state.IsActive) StartAnimation();
         }
 
         private void CoverVirtualScreen()
@@ -246,26 +323,25 @@ namespace DesktopAssistant.Windows
             if (_animating) return;
             _animating = true;
             _lastFrame = _clock.Elapsed.TotalMilliseconds;
-            CompositionTarget.Rendering += OnRendering;
+            _renderTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / Math.Clamp(_state.Fps, 15, 60));
+            _renderTimer.Start();
         }
 
         private void StopAnimation()
         {
             if (!_animating) return;
             _animating = false;
-            CompositionTarget.Rendering -= OnRendering;
+            _renderTimer.Stop();
         }
 
         /// <summary>
-        /// 按 Fps 节流：只有累计时间达到一帧间隔才推进物理并请求重绘。
+        /// 由 DispatcherTimer 按目标帧率驱动，取代 CompositionTarget.Rendering：
+        /// 后者在显示器刷新率下每帧回调（60/120/144Hz），即使节流跳过绘制也产生空回调。
         /// dt 上限 0.1 秒，避免窗口最小化/系统卡顿后雪花瞬间"瞬移"到底部。
         /// </summary>
-        private void OnRendering(object? sender, EventArgs e)
+        private void OnRenderTick(object? sender, EventArgs e)
         {
             var now = _clock.Elapsed.TotalMilliseconds;
-            var interval = 1000.0 / Math.Clamp(_state.Fps, 15, 60);
-            if (now - _lastFrame < interval) return;
-
             var dt = Math.Min((now - _lastFrame) / 1000.0, 0.1);
             _lastFrame = now;
 
@@ -277,6 +353,7 @@ namespace DesktopAssistant.Windows
         public void ForceClose()
         {
             StopAnimation();
+            _watchTimer.Stop();
             _state.AvailabilityChanged -= ApplyState;
             _allowClose = true;
             if (IsVisible) Close();

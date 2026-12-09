@@ -136,11 +136,9 @@
                            Foreground="#FF34D399" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
 
-            <TextBlock Text="该休息了" FontFamily="{StaticResource FF.Base}" FontSize="40"
-                       FontWeight="SemiBold" Foreground="#FFF8FAFC" HorizontalAlignment="Center" />
-
-            <TextBlock Text="起身走动、远眺放松，或闭眼静息片刻" FontSize="15"
-                       Foreground="#FF93A1B5" HorizontalAlignment="Center" Margin="0,12,0,0" />
+            <!-- 主标题已移除：以引导语直接承接顶部图标，避免空标题占位 -->
+            <TextBlock Text="起身走动、远眺放松，或闭眼静息片刻" FontSize="20"
+                       Foreground="#FFD7E0EE" HorizontalAlignment="Center" Margin="0,2,0,0" />
 
             <TextBlock Text="{Binding RemainingText}" FontFamily="{StaticResource FF.Numeric}"
                        FontSize="76" FontWeight="SemiBold" Foreground="#FF34D399"

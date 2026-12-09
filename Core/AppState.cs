@@ -404,7 +404,7 @@ namespace DesktopAssistant.Core
             get
             {
                 var v = typeof(AppState).Assembly.GetName().Version;
-                return v == null ? "2.4.0" : $"{v.Major}.{v.Minor}.{v.Build}";
+                return v == null ? "2.4.2" : $"{v.Major}.{v.Minor}.{v.Build}";
             }
         }
 

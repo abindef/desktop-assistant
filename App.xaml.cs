@@ -49,7 +49,8 @@ namespace DesktopAssistant
             _main = new MainWindow(_state);
             _overlay = new OverlayWindow(_state);
             _wallpaper = new WallpaperWindow(_state);
-            _snow = new SnowWindow(_state.Snow);
+            // --bench-snow 仅用于性能测量：忽略遮挡暂停，始终按配置渲染
+            _snow = new SnowWindow(_state.Snow, e.Args.Any(a => a == "--bench-snow"));
 
             // 开发期截图模式：渲染各页面后退出，不启动托盘与计时提示
             if (shotDir != null)

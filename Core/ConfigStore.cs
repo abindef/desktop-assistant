@@ -52,11 +52,11 @@ namespace DesktopAssistant.Core
         /// <summary>是否启用桌面飘雪悬浮层（默认关闭，功能为增强项）。</summary>
         public bool SnowEnabled { get; set; }
 
-        /// <summary>雪花粒子数量，SnowState 归一化到 20–200。</summary>
-        public int SnowDensity { get; set; } = 60;
+        /// <summary>雪花粒子数量，SnowState 归一化到 20–200。默认 48：实测 60 片在透明窗整窗重绘下 CPU 偏高。</summary>
+        public int SnowDensity { get; set; } = 48;
 
-        /// <summary>渲染帧率上限，SnowState 归一化到 15–60。</summary>
-        public int SnowFps { get; set; } = 30;
+        /// <summary>帧率上限，SnowState 归一化到 15–60。默认 24：缓慢飘雪在 24 帧下观感与 30 帧接近，重绘次数减少 20%。</summary>
+        public int SnowFps { get; set; } = 24;
 
         /// <summary>锁屏时暂停渲染，避免在安全桌面空耗 CPU（默认开启）。</summary>
         public bool SnowPauseWhenLocked { get; set; } = true;

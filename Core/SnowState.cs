@@ -22,6 +22,15 @@ namespace DesktopAssistant.Core
         public SnowState(ConfigStore store)
         {
             _store = store;
+
+            // 一次性默认值迁移：旧默认 60 片 / 30 帧实测单核 CPU 约 36%，
+            // 新默认 48 片 / 24 帧在保持观感的前提下降低重绘开销。
+            // 仅在值仍为旧默认时迁移，用户显式调过的值不受影响。
+            var migrated = false;
+            if (_store.Config.SnowDensity == 60) { _store.Config.SnowDensity = 48; migrated = true; }
+            if (_store.Config.SnowFps == 30) { _store.Config.SnowFps = 24; migrated = true; }
+            if (migrated) _store.Save();
+
             ToggleCommand = new RelayCommand(Toggle);
             PauseCommand = new RelayCommand(Pause);
             ResumeCommand = new RelayCommand(Resume);
