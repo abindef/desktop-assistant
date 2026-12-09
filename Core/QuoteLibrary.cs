@@ -547,6 +547,26 @@ namespace DesktopAssistant.Core
         public static bool HasDuplicates() => Quotes.Length != Quotes.Distinct(StringComparer.Ordinal).Count();
 
         /// <summary>
+        /// 真随机取句：每次调用即时取索引，各次相互独立，同一天多次休息也会取到不同句。
+        /// 用 Random.Shared（线程安全）；exclude 仅排除当前句，避免「换一句」拿到相同句。
+        /// 与按日固定的 ForDay / RandomFor 相互独立，不影响壁纸当日句。
+        /// </summary>
+        public static string TrueRandom(string? exclude = null)
+        {
+            if (Quotes.Length <= 1) return Quotes[0];
+            for (var attempt = 0; attempt < 8; attempt++)
+            {
+                var q = Quotes[Random.Shared.Next(Quotes.Length)];
+                if (string.Equals(q, exclude, StringComparison.Ordinal)) continue;
+                return q;
+            }
+            // 极小概率连续撞上当前句：线性兜底取一条不同的
+            foreach (var q in Quotes)
+                if (!string.Equals(q, exclude, StringComparison.Ordinal)) return q;
+            return Quotes[0];
+        }
+
+        /// <summary>
         /// 休息时的随机取句：以「日期 + 轮次」派生种子，结果可复现。
         /// exclude 传入当日句与上一条，保证一次休息内不重复、且不与日历当日句撞车。
         /// </summary>

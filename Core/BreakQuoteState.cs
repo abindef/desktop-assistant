@@ -4,18 +4,17 @@ using System.ComponentModel;
 namespace DesktopAssistant.Core
 {
     /// <summary>
-    /// 休息页金句 + 插画：金句从 476 条库随机取，插画从 6 幅库随机取，同步展示。
+    /// 休息页金句 + 插画：金句从 476 条库真随机取，插画从 6 幅库真随机取，同步展示。
     /// 规格：
-    /// - 每次进入休息各取一句 + 一幅，金句避开壁纸当日句；
-    /// - 点「换一句」两者一起换，金句避开当前句与当日句，插画避开当前幅；
-    /// - 退出休息清空，下次进入重新起一轮；
-    /// - 均以「日期 + 轮次」派生种子，可复现，不联网。
+    /// - 每次进入休息独立抽取一句 + 一幅，同一天多次休息结果互不相同；
+    /// - 点「换一句」两者一起重抽，仅排除当前值，避免原地重复；
+    /// - 退出休息清空，下次进入重新抽；
+    /// - 使用 Random.Shared 即时随机，不依赖日期/轮次，不联网。
     /// </summary>
     public sealed class BreakQuoteState : INotifyPropertyChanged
     {
         private readonly RelayCommand _nextCommand;
         private bool _isBreak;
-        private int _round;
         private string? _current;
         private int _illustrationIndex = -1;
 
@@ -52,29 +51,19 @@ namespace DesktopAssistant.Core
             }
         }
 
-        private void Start()
-        {
-            _round = 0;
-            Pick();
-        }
+        private void Start() => Pick();
 
-        /// <summary>换一句：轮次 +1，重新派生，跳过当前句与壁纸当日句。</summary>
+        /// <summary>换一句：真随机重抽，仅排除当前值。</summary>
         private void Next()
         {
             if (!_isBreak) return;
-            _round++;
             Pick();
         }
 
         private void Pick()
         {
-            var today = DateTime.Today;
-            var dailyQuote = LittlePrinceCalendar.QuoteFor(today);
-            _current = QuoteLibrary.RandomFor(today, _round, dailyQuote, _current);
-
-            // 与金句同源派生插画，避开当前幅，换句时同步换图
-            var day = (today.Date - new DateTime(2027, 1, 1)).Days;
-            _illustrationIndex = IllustrationPicker.ForRound(day, _round, _illustrationIndex);
+            _current = QuoteLibrary.TrueRandom(_current);
+            _illustrationIndex = IllustrationPicker.TrueRandom(_illustrationIndex);
 
             OnPropertyChanged(nameof(Quote));
             OnPropertyChanged(nameof(HasQuote));
@@ -84,7 +73,6 @@ namespace DesktopAssistant.Core
         private void Clear()
         {
             _current = null;
-            _round = 0;
             _illustrationIndex = -1;
             OnPropertyChanged(nameof(Quote));
             OnPropertyChanged(nameof(HasQuote));
