@@ -163,7 +163,7 @@ namespace DesktopAssistant
             if (_state == null || _state.IsDoNotDisturb) return;
 
             AppLog.Info("Timer", "提前提醒触发", $"seconds={seconds} phase=Work");
-            if (_state.Sound) SystemSounds.Asterisk.Play();
+            PlaySoundSafely(SystemSounds.Asterisk);
 
             if (_main is { IsVisible: true })
                 TaskbarFlasher.Flash(_main, 2);
@@ -175,7 +175,7 @@ namespace DesktopAssistant
         {
             if (_state == null || _state.IsDoNotDisturb) return;
 
-            if (_state.Sound) SystemSounds.Exclamation.Play();
+            PlaySoundSafely(SystemSounds.Exclamation);
 
             AppLog.Info("Break", "进入休息", $"fullScreen={_state.FullScreenBreak} sound={_state.Sound}");
             if (_state.FullScreenBreak)
@@ -188,7 +188,26 @@ namespace DesktopAssistant
         {
             AppLog.Info("Break", "休息结束，收起遮罩");
             _overlay?.Dismiss();
-            if (_state is { Sound: true, IsDoNotDisturb: false }) SystemSounds.Asterisk.Play();
+            if (_state is { Sound: true, IsDoNotDisturb: false })
+                PlaySoundSafely(SystemSounds.Asterisk);
+        }
+
+        /// <summary>
+        /// 提示音走独立保护：虚拟音频设备（如网易云虚拟声卡）在设备切换/独占时，
+        /// SystemSounds.Play 内部的 winmm/COM 调用可能抛出甚至触发原生故障。
+        /// 音效是增强项，任何失败都不能中断休息流程。
+        /// </summary>
+        private void PlaySoundSafely(SystemSound sound)
+        {
+            if (_state is not { Sound: true } || _state.IsDoNotDisturb) return;
+            try
+            {
+                sound.Play();
+            }
+            catch (Exception ex)
+            {
+                AppLog.Warn("Audio", "提示音播放失败，已忽略", "impact=sound-only", ex);
+            }
         }
 
         /// <summary>

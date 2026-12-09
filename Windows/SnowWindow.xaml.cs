@@ -349,13 +349,16 @@ namespace DesktopAssistant.Windows
                 return;
             }
 
+            AppLog.Debug("Snow", "ApplyState 开始", $"mode={_state.Mode} isBreak={_state.IsBreak} active={_state.IsActive}");
             CoverVirtualScreen();
             RebuildIfNeeded();
 
             // 休息遮罩是 Topmost；「休息时」模式的浮层必须同处置顶，否则会被遮罩盖住
             Topmost = _state.Mode == Core.SnowState.ModeBreak;
+            AppLog.Debug("Snow", "Topmost 已设置", $"topmost={Topmost}");
 
             if (!IsVisible) Show();
+            AppLog.Debug("Snow", "窗口已显示", $"visible={IsVisible}");
 
             // 遮挡暂停只适用于「所有时间」：休息时桌面本就被遮罩覆盖，不能据此停渲染
             _occluded = _state.Mode == Core.SnowState.ModeAlways && !IsDesktopVisible();
