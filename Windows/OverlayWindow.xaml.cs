@@ -55,7 +55,7 @@ namespace DesktopAssistant.Windows
             Activate();
             Topmost = false;
             Topmost = true;
-            FadeIn();
+            FadeInContent();
         }
 
         public void Dismiss()
@@ -71,10 +71,13 @@ namespace DesktopAssistant.Windows
             Height = Math.Max(200, SystemParameters.VirtualScreenHeight);
         }
 
-        private void FadeIn()
+        /// <summary>
+        /// 只对内容层做淡入；遮罩底立即不透明，否则动画期间主窗口文字会透出，形成重影。
+        /// </summary>
+        private void FadeInContent()
         {
-            RootGrid.Opacity = 0;
-            RootGrid.BeginAnimation(OpacityProperty,
+            OverlayContent.Opacity = 0;
+            OverlayContent.BeginAnimation(OpacityProperty,
                 new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }

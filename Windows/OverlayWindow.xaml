@@ -123,9 +123,12 @@
         </Style>
     </Window.Resources>
 
-    <Grid x:Name="RootGrid" Background="#F70B1220">
+    <Grid x:Name="RootGrid">
+        <!-- 遮罩底：完全不透明且独立于动画。淡入只作用于内容层，避免主窗口文字透出成残影 -->
+        <Rectangle Fill="#FF0B1220" />
+
         <!-- 内容整体按屏幕上限量放大：4K 显示器上也能看清，小屏保持原尺寸不缩小 -->
-        <Viewbox Stretch="Uniform" StretchDirection="UpOnly" MaxWidth="760" MaxHeight="620"
+        <Viewbox x:Name="OverlayContent" Stretch="Uniform" StretchDirection="UpOnly" MaxWidth="760" MaxHeight="620"
                  HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Width="560">
 

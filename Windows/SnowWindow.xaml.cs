@@ -23,26 +23,81 @@ namespace DesktopAssistant.Windows
             public double BaseX;      // 摆动的水平中心
             public double X;          // 当前水平位置
             public double Y;          // 当前垂直位置
-            public double Radius;     // 半径 1.1–3.7
+            public double Radius;     // 六角雪花的半径，按档位取值
             public double Speed;      // 下落速度 px/s，随半径增大
             public double SwayAmp;    // 横向摆幅
             public double SwayFreq;   // 摆动角频率
             public double Phase;      // 摆动相位
-            public int Bucket;        // 透明度分档
+            public int Bucket;        // 景深档位：决定透明度、线宽与雪花大小
+            public TranslateTransform Transform = new(); // 每片独立，避免共享变换在渲染时串位
         }
 
-        // 4 档冻结笔刷：档位越多，DrawingContext 状态切换越频繁；4 档足以表达景深
-        private static readonly SolidColorBrush[] SnowBrushes = BuildBrushes();
+        // 4 档景深：小雪花多、大雪花少，兼顾层次与绘制成本
+        private const int TierCount = 4;
+        private static readonly double[] TierRadii = { 2.0, 2.9, 3.8, 4.7 };
+        private static readonly byte[] TierAlphas = { 70, 120, 175, 225 };
+        private static readonly double[] TierThickness = { 0.75, 0.9, 1.05, 1.2 };
+        private static readonly double[] BranchPositions = { 0.5, 0.75 };
 
-        private static SolidColorBrush[] BuildBrushes()
+        // 冻结的笔刷与几何体：每帧只做 DrawGeometry，不重复构造路径
+        private static readonly Pen[] SnowPens = BuildPens();
+        private static readonly StreamGeometry[] FlakeGeometries = BuildGeometries();
+
+        private static Pen[] BuildPens()
         {
-            byte[] alphas = { 76, 124, 172, 220 };
-            var arr = new SolidColorBrush[alphas.Length];
-            for (var i = 0; i < alphas.Length; i++)
+            var arr = new Pen[TierCount];
+            for (var i = 0; i < TierCount; i++)
             {
-                var b = new SolidColorBrush(Color.FromArgb(alphas[i], 255, 255, 255));
-                b.Freeze();
-                arr[i] = b;
+                var brush = new SolidColorBrush(Color.FromArgb(TierAlphas[i], 255, 255, 255));
+                brush.Freeze();
+                var pen = new Pen(brush, TierThickness[i])
+                {
+                    StartLineCap = PenLineCap.Round,
+                    EndLineCap = PenLineCap.Round,
+                    LineJoin = PenLineJoin.Round
+                };
+                pen.Freeze();
+                arr[i] = pen;
+            }
+            return arr;
+        }
+
+        /// <summary>六角对称结晶：六条主辐条 + 每侧两处分枝，一次构造、全局冻结复用。</summary>
+        private static StreamGeometry[] BuildGeometries()
+        {
+            var arr = new StreamGeometry[TierCount];
+            for (var tier = 0; tier < TierCount; tier++)
+            {
+                var r = TierRadii[tier];
+                var geometry = new StreamGeometry();
+                using (var ctx = geometry.Open())
+                {
+                    for (var arm = 0; arm < 6; arm++)
+                    {
+                        var a = arm * Math.PI / 3.0;
+                        var dx = Math.Cos(a);
+                        var dy = Math.Sin(a);
+
+                        ctx.BeginFigure(new Point(-dx * r, -dy * r), false, false);
+                        ctx.LineTo(new Point(dx * r, dy * r), true, false);
+
+                        foreach (var t in BranchPositions)
+                        {
+                            var bx = dx * r * t;
+                            var by = dy * r * t;
+                            var length = r * 0.30 * (1.15 - t);
+                            for (var side = -1; side <= 1; side += 2)
+                            {
+                                var ba = a + side * 0.9;
+                                ctx.BeginFigure(new Point(bx, by), false, false);
+                                ctx.LineTo(new Point(bx + Math.Cos(ba) * length,
+                                                     by + Math.Sin(ba) * length), true, false);
+                            }
+                        }
+                    }
+                }
+                geometry.Freeze();
+                arr[tier] = geometry;
             }
             return arr;
         }
@@ -87,32 +142,39 @@ namespace DesktopAssistant.Windows
                     f.Phase = fresh.Phase;
                     f.Bucket = fresh.Bucket;
                     f.X = fresh.X;
+                    f.Transform = fresh.Transform;
                     continue;
                 }
 
                 // 窗口尺寸变化后把水平中心拉回可视区，避免雪花短暂不可见
                 if (f.BaseX < 0 || f.BaseX > width)
                     f.BaseX = _random.NextDouble() * width;
+
+                f.Transform.X = f.X;
+                f.Transform.Y = f.Y;
             }
         }
 
         private Flake NewFlake(double width, double height, bool spawnAnywhere)
         {
-            var radius = 1.1 + _random.NextDouble() * 2.6;              // 1.1–3.7
+            // 平方分布让小雪花占多数，保留近大远小的层次
+            var u = _random.NextDouble();
+            var bucket = Math.Clamp((int)(u * u * TierCount), 0, TierCount - 1);
+            var radius = TierRadii[bucket];
             var baseX = _random.NextDouble() * width;
-            // 半径越大越亮：4 档线性映射，强化近大远小的层次且无需额外绘制
-            var bucket = Math.Clamp((int)((radius - 1.1) / 2.6 * 4), 0, 3);
+            var y = spawnAnywhere ? _random.NextDouble() * height : -radius * 2;
             return new Flake
             {
                 BaseX = baseX,
                 X = baseX,
-                Y = spawnAnywhere ? _random.NextDouble() * height : -radius * 2,
+                Y = y,
                 Radius = radius,
-                Speed = 16 + radius * 11 + _random.NextDouble() * 12,   // 约 28–69 px/s
+                Speed = 16 + radius * 11 + _random.NextDouble() * 12,   // 约 38–80 px/s
                 SwayAmp = 6 + _random.NextDouble() * 22,                // 6–28 px
                 SwayFreq = 0.4 + _random.NextDouble() * 0.9,            // 0.4–1.3 rad/s
                 Phase = _random.NextDouble() * Math.PI * 2,
-                Bucket = bucket
+                Bucket = bucket,
+                Transform = new TranslateTransform(baseX, y)
             };
         }
 
@@ -122,7 +184,11 @@ namespace DesktopAssistant.Windows
             if (ActualWidth <= 0 || ActualHeight <= 0) return;
 
             foreach (var f in _flakes)
-                dc.DrawEllipse(SnowBrushes[f.Bucket], null, new Point(f.X, f.Y), f.Radius, f.Radius);
+            {
+                dc.PushTransform(f.Transform);
+                dc.DrawGeometry(null, SnowPens[f.Bucket], FlakeGeometries[f.Bucket]);
+                dc.Pop();
+            }
         }
     }
 
