@@ -50,7 +50,6 @@ namespace DesktopAssistant.Core
         /// <summary>真随机取一幅，排除当前幅避免「换一句」拿到相同插画。</summary>
         public static int TrueRandom(int exclude = -1)
         {
-            if (Count <= 1) return 0;
             for (var attempt = 0; attempt < 8; attempt++)
             {
                 var idx = Random.Shared.Next(Count);
