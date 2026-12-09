@@ -227,7 +227,8 @@ namespace DesktopAssistant.Core
                     IsSelected = d.Date == _date.Date,
                     TermName = term.Name,
                     IsTermDay = term.DayNumber == 1,
-                    TodayMark = isToday ? TodayMarkPicker.ForDate(d) : ""
+                    TodayMark = isToday ? TodayMarkPicker.ForDate(d) : "",
+                    TodayMarkTone = isToday ? TodayMarkPicker.ToneFor(d) : ""
                 });
             }
             _monthCells = list;

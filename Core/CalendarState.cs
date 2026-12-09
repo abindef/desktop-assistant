@@ -20,6 +20,8 @@ namespace DesktopAssistant.Core
         public bool IsTermDay { get; init; }
         /// <summary>今天角标符号（趣味符号池），按日期确定性选择；仅今天一格显示。</summary>
         public string TodayMark { get; init; } = "";
+        /// <summary>今天角标的语义色组键（nature/sport/celebration/face/calm），由视图映射为前景色。</summary>
+        public string TodayMarkTone { get; init; } = "";
     }
 
     /// <summary>
@@ -173,7 +175,8 @@ namespace DesktopAssistant.Core
                     IsSelected = date.Date == _selectedDate.Date,
                     TermName = term.Name,
                     IsTermDay = term.DayNumber == 1,
-                    TodayMark = isToday ? TodayMarkPicker.ForDate(date) : ""
+                    TodayMark = isToday ? TodayMarkPicker.ForDate(date) : "",
+                    TodayMarkTone = isToday ? TodayMarkPicker.ToneFor(date) : ""
                 });
             }
 

@@ -13,6 +13,12 @@
         <SolidColorBrush x:Key="Cal.Rose" Color="#FFB56E69" />
         <SolidColorBrush x:Key="Cal.TodayInk" Color="#FFC0564B" />
         <SolidColorBrush x:Key="Cal.TodayBg" Color="#26B56E69" />
+        <!-- 今天角标语义色：与纸卡月历一致，按符号类别近似其固有色 -->
+        <SolidColorBrush x:Key="Cal.MarkNature" Color="#FF3F7D5A" />
+        <SolidColorBrush x:Key="Cal.MarkSport" Color="#FFB45309" />
+        <SolidColorBrush x:Key="Cal.MarkCelebration" Color="#FFB0563F" />
+        <SolidColorBrush x:Key="Cal.MarkFace" Color="#FFA8791F" />
+        <SolidColorBrush x:Key="Cal.MarkCalm" Color="#FF4B6479" />
         <SolidColorBrush x:Key="Cal.Sage" Color="#FF6F8F7C" />
         <SolidColorBrush x:Key="Cal.Ink" Color="#FF2B3448" />
         <SolidColorBrush x:Key="Cal.Muted" Color="#FF606A7D" />
@@ -48,11 +54,10 @@
                                                Visibility="Collapsed" Margin="0,-1,0,0" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding TodayMark}" x:Name="todayMark"
-                                           FontFamily="Segoe UI Emoji, Segoe UI Symbol, Arial" FontSize="12"
-                                           Foreground="{StaticResource Cal.TodayInk}"
+                                           FontFamily="Segoe UI Emoji, Segoe UI Symbol, Arial" FontSize="11"
                                            HorizontalAlignment="Right" VerticalAlignment="Top"
                                            IsHitTestVisible="False" Focusable="False"
-                                           Margin="0,-2,1,0" Visibility="Collapsed" />
+                                           Margin="0,-5,-3,0" Visibility="Collapsed" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -66,9 +71,24 @@
                             <DataTrigger Binding="{Binding IsTermDay}" Value="True">
                                 <Setter TargetName="termLabel" Property="Visibility" Value="Visible" />
                             </DataTrigger>
-                            <!-- 今天：显示右上角趣味符号角标 -->
+                            <!-- 今天：显示右上角趣味符号角标，并按语义色组上色 -->
                             <DataTrigger Binding="{Binding IsToday}" Value="True">
                                 <Setter TargetName="todayMark" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding TodayMarkTone}" Value="nature">
+                                <Setter TargetName="todayMark" Property="Foreground" Value="{StaticResource Cal.MarkNature}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding TodayMarkTone}" Value="sport">
+                                <Setter TargetName="todayMark" Property="Foreground" Value="{StaticResource Cal.MarkSport}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding TodayMarkTone}" Value="celebration">
+                                <Setter TargetName="todayMark" Property="Foreground" Value="{StaticResource Cal.MarkCelebration}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding TodayMarkTone}" Value="face">
+                                <Setter TargetName="todayMark" Property="Foreground" Value="{StaticResource Cal.MarkFace}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding TodayMarkTone}" Value="calm">
+                                <Setter TargetName="todayMark" Property="Foreground" Value="{StaticResource Cal.MarkCalm}" />
                             </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

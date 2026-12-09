@@ -22,6 +22,18 @@
         <!-- 今天高亮：淡玫瑰底 + 玫瑰红数字 + 右上角趣味角标 -->
         <SolidColorBrush x:Key="W.Today" Color="#26B56E69" />
         <SolidColorBrush x:Key="W.TodayInk" Color="#FFC0564B" />
+        <!-- 今天角标语义色：深色月历用浅色（左），米黄纸卡用深色（右）。
+             离屏渲染下彩色 emoji 会退化为单色字形，因此按符号语义近似其固有色。 -->
+        <SolidColorBrush x:Key="W.MarkNatureDark" Color="#FF9BD7B0" />
+        <SolidColorBrush x:Key="W.MarkSportDark" Color="#FFFFD2A6" />
+        <SolidColorBrush x:Key="W.MarkCelebrationDark" Color="#FFFFB3B0" />
+        <SolidColorBrush x:Key="W.MarkFaceDark" Color="#FFF2D08A" />
+        <SolidColorBrush x:Key="W.MarkCalmDark" Color="#FFA8C8FF" />
+        <SolidColorBrush x:Key="W.MarkNatureInk" Color="#FF3F7D5A" />
+        <SolidColorBrush x:Key="W.MarkSportInk" Color="#FFB45309" />
+        <SolidColorBrush x:Key="W.MarkCelebrationInk" Color="#FFB0563F" />
+        <SolidColorBrush x:Key="W.MarkFaceInk" Color="#FFA8791F" />
+        <SolidColorBrush x:Key="W.MarkCalmInk" Color="#FF4B6479" />
         <FontFamily x:Key="W.Serif">Songti SC, STSong, SimSun, serif</FontFamily>
         <!-- #11 统一数字字体：所有日期数字共用，避免各处硬编码导致字形不一 -->
         <FontFamily x:Key="W.Numeric">Georgia, serif</FontFamily>
@@ -69,10 +81,12 @@
             <Setter Property="Opacity" Value="0.55" />
         </Style>
 
-        <!-- 今天角标：右上角装饰符号，仅今天显示；字体优先使用 Segoe UI Emoji 以避免彩色 emoji 变方框 -->
+        <!-- 今天角标：右上角悬角装饰符号，仅今天显示。
+             位置靠右上外侧而非压在数字上；颜色按符号语义分组，不再统一玫瑰红。 -->
         <Style x:Key="W.TodayMark" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe UI Emoji, Segoe UI Symbol, Arial" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{StaticResource W.MarkCalmDark}" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Top" />
             <Setter Property="IsHitTestVisible" Value="False" />
@@ -82,12 +96,44 @@
                 <DataTrigger Binding="{Binding IsToday}" Value="True">
                     <Setter Property="Visibility" Value="Visible" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="nature">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkNatureDark}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="sport">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkSportDark}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="celebration">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkCelebrationDark}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="face">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkFaceDark}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="calm">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkCalmDark}" />
+                </DataTrigger>
             </Style.Triggers>
         </Style>
-        <!-- 卡内月历的今天角标：米黄底上用玫瑰红，字号更小 -->
+        <!-- 卡内月历的今天角标：米黄纸卡底上使用深色语义色，字号更小 -->
         <Style x:Key="W.TodayMarkInk" TargetType="TextBlock" BasedOn="{StaticResource W.TodayMark}">
-            <Setter Property="FontSize" Value="8.5" />
-            <Setter Property="Foreground" Value="{StaticResource W.TodayInk}" />
+            <Setter Property="FontSize" Value="8" />
+            <Setter Property="Foreground" Value="{StaticResource W.MarkCalmInk}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="nature">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkNatureInk}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="sport">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkSportInk}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="celebration">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkCelebrationInk}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="face">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkFaceInk}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding TodayMarkTone}" Value="calm">
+                    <Setter Property="Foreground" Value="{StaticResource W.MarkCalmInk}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <!-- 左侧月历的单格 -->
@@ -302,7 +348,7 @@
                                                 <TextBlock Text="{Binding Text}" Style="{StaticResource W.Cell}"
                                                            HorizontalAlignment="Center" />
                                                 <TextBlock Text="{Binding TodayMark}" Style="{StaticResource W.TodayMark}"
-                                                           Foreground="#FFFFB3B0" Margin="0,-4,2,0" />
+                                                           Margin="0,-6,-3,0" />
                                             </Grid>
                                             <TextBlock Text="{Binding TermName}" Style="{StaticResource W.TermLabel}"
                                                        Margin="0,-1,0,0" />
@@ -516,7 +562,7 @@
                                                     <Grid Width="19" Height="17">
                                                         <TextBlock Text="{Binding Text}" Style="{StaticResource W.CellInk}" />
                                                         <TextBlock Text="{Binding TodayMark}" Style="{StaticResource W.TodayMarkInk}"
-                                                                   Margin="0,-3,0,0" />
+                                                                   Margin="0,-6,-5,0" />
                                                     </Grid>
                                                     <TextBlock Text="{Binding TermName}" Style="{StaticResource W.TermInk}"
                                                                Margin="1,0,0,0" />
