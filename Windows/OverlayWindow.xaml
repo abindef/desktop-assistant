@@ -132,18 +132,19 @@
                  HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel Width="560">
 
-            <!-- 顶部图标与主标题均已移除，引导语直接作为页首，减少冗余占位 -->
-            <TextBlock Text="起身走动、远眺放松，或闭眼静息片刻" FontSize="20"
-                       Foreground="#FFD7E0EE" HorizontalAlignment="Center" Margin="0,2,0,0" />
+            <!-- 引导语：降为轻声提示层级，作为视觉起点而非标题 -->
+            <TextBlock Text="起身走动、远眺放松，或闭眼静息片刻" FontFamily="{StaticResource FF.Base}"
+                       FontSize="16" Foreground="#FF8494AD" HorizontalAlignment="Center" Margin="0,0,0,20" />
 
+            <!-- 倒计时：页面唯一的第一视觉焦点 -->
             <TextBlock Text="{Binding RemainingText}" FontFamily="{StaticResource FF.Numeric}"
-                       FontSize="76" FontWeight="SemiBold" Foreground="#FF34D399"
-                       HorizontalAlignment="Center" Margin="0,18,0,0" />
+                       FontSize="72" FontWeight="SemiBold" Foreground="#FF34D399"
+                       HorizontalAlignment="Center" Margin="0,0,0,12" />
 
-            <!-- 休息进度 -->
-            <Border Width="420" Height="6" CornerRadius="3" Background="#FF17233B"
-                    HorizontalAlignment="Center" Margin="0,4,0,0" ClipToBounds="True">
-                <Border Background="{StaticResource B.Break}" CornerRadius="3"
+            <!-- 进度条：与金句卡片同宽，建立统一对齐轴 -->
+            <Border Width="480" Height="4" CornerRadius="2" Background="#FF1B2941"
+                    HorizontalAlignment="Center" ClipToBounds="True">
+                <Border Background="{StaticResource B.Break}" CornerRadius="2"
                         RenderTransformOrigin="0,0">
                     <Border.RenderTransform>
                         <ScaleTransform ScaleX="{Binding Progress}" />
@@ -151,9 +152,10 @@
                 </Border>
             </Border>
 
-            <!-- 休息金句：从金句库随机取句，可换一句 -->
-            <Border HorizontalAlignment="Center" Margin="0,22,0,0" Padding="0,0"
-                    MaxWidth="480" MinHeight="118">
+            <!-- 休息金句：独立卡片容器、统一居中对齐；插画为点缀，金句为情感焦点 -->
+            <Border Width="480" HorizontalAlignment="Center" Margin="0,24,0,0"
+                    Padding="20" Background="#FF141F33" CornerRadius="16"
+                    BorderBrush="#FF243350" BorderThickness="1">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed" />
@@ -164,30 +166,33 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <!-- 小王子插画：随金句一起随机，点「换一句」同步换图 -->
-                    <ContentControl Width="150" Height="90" VerticalAlignment="Center"
-                                    Style="{StaticResource Ill.Host}"
-                                    Tag="{Binding BreakQuote.IllustrationKey}" Margin="0,0,8,0" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="——《小王子》" FontFamily="{StaticResource FF.Base}"
-                                   FontSize="11" Foreground="#FF6B7A94" HorizontalAlignment="Right"
-                                   Margin="0,0,4,6" />
-                        <TextBlock Text="{Binding BreakQuote.QuoteDisplayText}" FontFamily="{StaticResource FF.Base}"
-                                   FontSize="17" LineHeight="26" TextWrapping="Wrap" TextAlignment="Center"
-                                   Foreground="#FFE2E8F0" Margin="0,0,0,6" />
-                        <Button Content="换一句 ↻" Command="{Binding BreakQuote.NextCommand}"
-                                Style="{StaticResource Overlay.Link}" HorizontalAlignment="Center"
-                                Padding="12,4" FontSize="12" />
-                    </StackPanel>
-                </Grid>
+                <StackPanel HorizontalAlignment="Center">
+                    <!-- 小王子插画：圆角裁切成精致小画片，融入深色主题；随金句随机切换 -->
+                    <Border Width="160" Height="92" CornerRadius="10" ClipToBounds="True"
+                            HorizontalAlignment="Center" Background="#FF0F1929">
+                        <ContentControl Style="{StaticResource Ill.Host}"
+                                        Tag="{Binding BreakQuote.IllustrationKey}" />
+                    </Border>
+
+                    <!-- 金句：居中、加大字号，成为卡片主角 -->
+                    <TextBlock Text="{Binding BreakQuote.QuoteDisplayText}" FontFamily="{StaticResource FF.Base}"
+                               FontSize="19" LineHeight="30" TextWrapping="Wrap" TextAlignment="Center"
+                               Foreground="#FFF1F5F9" Margin="0,20,0,0" />
+
+                    <!-- 出处 -->
+                    <TextBlock Text="——《小王子》" FontFamily="{StaticResource FF.Base}"
+                               FontSize="12" Foreground="#FF7C8AA5"
+                               HorizontalAlignment="Center" Margin="0,10,0,0" />
+
+                    <!-- 换一句：轻量文字操作 -->
+                    <Button Content="换一句 ↻" Command="{Binding BreakQuote.NextCommand}"
+                            Style="{StaticResource Overlay.Link}" HorizontalAlignment="Center"
+                            Margin="0,6,0,0" Padding="12,4" FontSize="12" />
+                </StackPanel>
             </Border>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+            <!-- 操作区：主次按钮间距统一到 24pt 节奏 -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
                 <Button Style="{StaticResource Overlay.Ghost}" Margin="0,0,12,0" Click="OnDefer"
                         Content="5 分钟后再提醒"
                         ToolTip="收起遮罩，5 分钟后再叫你休息（计时先停住）" />
@@ -195,11 +200,12 @@
             </StackPanel>
 
             <Button x:Name="SkipButton" Content="跳过本次休息，不再提醒" Click="OnSkip"
-                    Style="{StaticResource Overlay.Link}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                    Style="{StaticResource Overlay.Link}" HorizontalAlignment="Center" Margin="0,12,0,0"
                     ToolTip="本次不休息，按正常工作节奏继续" />
 
-            <TextBlock Text="休息期间会暂时覆盖屏幕，结束后自动回到专注模式" FontSize="12"
-                       Foreground="#FF5C6B84" HorizontalAlignment="Center" Margin="0,28,0,0" />
+            <!-- 系统行为说明：弱化到最低信息层级 -->
+            <TextBlock Text="休息期间会暂时覆盖屏幕，结束后自动回到专注模式" FontSize="11"
+                       Foreground="#FF48566E" HorizontalAlignment="Center" Margin="0,16,0,0" />
             </StackPanel>
         </Viewbox>
 
