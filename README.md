@@ -1,6 +1,6 @@
 # 桌面助手（Desktop Assistant）
 
-常驻托盘的 Windows 桌面工具：**工作/休息节奏提醒** + **小王子撕台历壁纸**（农历、二十四节气、月历）+ **桌面飘雪**。到点全屏遮罩打断，休息时切换聚焦语句。数据本地生成，不联网。当前版本 **v2.5.4**。
+常驻托盘的 Windows 桌面工具：**工作/休息节奏提醒** + **小王子撕台历壁纸**（农历、二十四节气、月历）+ **桌面飘雪**。到点全屏遮罩打断，休息时切换聚焦语句。数据本地生成，不联网。当前版本 **v2.5.5**。
 
 ![计时页](shots/shot-timer.png)
 
@@ -31,7 +31,7 @@ dotnet run                      # 从源码运行
 
 **锁屏免打扰** — WTS 会话通知 + `OpenInputDesktop` 双通道检测。锁屏时抑制遮罩、声音与闪烁，到点的休息静默跳过（记为「锁屏跳过」）。休息自然结束后 5 秒无键鼠操作则自动锁屏。
 
-**桌面撕台历壁纸** — 离屏渲染后经系统壁纸 API 设为桌面背景（非嵌入桌面层），按物理分辨率输出，4K 清晰。默认跟随今天，可在日历页一键钉住任意日期。左侧月历 + 右侧纸卡（年月日、农历、金句、节气、插画）；休息时语录放大聚焦，每次进入换一句。关闭时自动恢复原壁纸。
+**桌面撕台历壁纸** — 离屏渲染后经系统壁纸 API 设为桌面背景（非嵌入桌面层），长边封顶 2560px 输出 PNG（无损，体积约 0.03MB，旧版 BMP 为 32MB）。默认跟随今天，可在日历页一键钉住任意日期。左侧月历 + 右侧纸卡（年月日、农历、金句、节气、插画）；休息时语录放大聚焦，每次进入换一句。关闭时自动恢复原壁纸。
 
 **日历** — 覆盖 2026-12-01 ~ 2027-12-31（396 天），每日一句取自 476 条金句库（种子 `20270101`，mulberry32 + Fisher–Yates，周期内不重复）。含二十四节气、农历（如「丙午年·十月三十」）、今天随机角标（♥/★ 按日期确定性）。方向键翻日/周，PageUp/PageDown 翻月，T 回今天。6 幅矢量插画按日期/情境轮换。
 
@@ -54,7 +54,7 @@ dotnet run                      # 从源码运行
 | 配置 | `Core/ConfigStore.cs` | `config.json` 原子写入，跨天重置统计，旧版配置迁移 |
 | 托盘/遮罩 | `Services/TrayService.cs`、`Windows/OverlayWindow.xaml` | 托盘菜单与气泡；全屏遮罩 |
 | 日历 | `Core/LittlePrinceCalendar.cs`、`QuoteLibrary.cs`、`LunarDate.cs`、`SolarTerms.cs`、`CalendarState.cs` | 日期→金句映射、农历、节气、月历网格 |
-| 壁纸 | `Core/WallpaperState.cs`、`Services/SystemWallpaper.cs`、`WallpaperRenderer.cs`、`Windows/WallpaperWindow.xaml` | 数据源、系统壁纸 API、物理分辨率渲染、离屏渲染源 |
+| 壁纸 | `Core/WallpaperState.cs`、`Services/SystemWallpaper.cs`、`WallpaperRenderer.cs`、`Windows/WallpaperWindow.xaml` | 数据源、系统壁纸 API、封顶分辨率 PNG 渲染、离屏渲染源 |
 | 飘雪 | `Core/SnowState.cs`、`Windows/SnowWindow.xaml(.cs)` | 开关/密度/帧率/暂停状态；透明悬浮窗、粒子物理与节流绘制 |
 | 插画 | `Themes/Illustrations.xaml`、`Core/IllustrationPicker.cs` | 6 幅矢量插画与选择策略 |
 | 视图 | `Views/HomeView`、`CalendarView`、`SettingsView` | 计时/日历/设置三页，左侧竖向导航 |
@@ -145,7 +145,7 @@ dotnet run                      # 从源码运行
 ## 6. 视觉与数据
 
 - 视觉令牌集中在 `Themes/Theme.xaml`，页面不硬编码颜色。主色 `#2563EB`，休息 `#0E9F6E`，即将休息 `#F97316`，危险 `#DC2626`；窗口 486×752，圆角 14。
-- 配置与统计：`%APPDATA%\DesktopAssistant\config.json`；错误日志 `error.log`（仅出错时写）；原壁纸路径 `wallpaper\original-wallpaper.txt`。
+- 配置与统计：`%APPDATA%\DesktopAssistant\config.json`；错误日志 `error.log`（仅出错时写）、全量日志 `app.log`（`--log-debug` 开启 DEBUG）；生成的壁纸 `wallpaper\little-prince.png`、原壁纸路径 `wallpaper\original-wallpaper.txt`。
 - 不联网、不采集、不上传。单实例运行，重复启动交由已有实例处理。
 
 ---
@@ -212,3 +212,4 @@ DesktopAssistant.exe --log-debug        # 开启 DEBUG 级日志（默认只记�
 | v2.5.2 | 休息态判定收敛为单一真源 `EffectiveBreak`，壁纸/金句/飘雪/主窗口插画四处统一同步；性能优化：六角雪花几何体去冗余（3 贯穿线 + 6 向单分枝，线段减半，持续渲染 CPU 45.47%→40.16%）、心跳缓冲区复用、状态未变时零通知 |
 | v2.5.3 | 新增崩溃诊断日志：三条异常出口全覆盖（UI/后台/Task）、关键分支与状态变更/外部调用埋点、分级与轮转、错误强制落盘；不影响性能（静默期零写入） |
 | v2.5.4 | 提示音播放加异常保护（虚拟音频设备可能导致原生故障）；雪花状态切换补 DEBUG 埋点，便于定位静默崩溃的最后一步 |
+| v2.5.5 | 内存优化：壁纸由 BMP 改 PNG（32MB→0.03MB）、渲染长边封顶 2560px（位图内存降 55%）、RingDash 按进度缓存消除重复分配；修复截图模式把固定日期 2027-01-01 写入配置导致壁纸不跟随今天的问题，截图后自动还原原日期 |

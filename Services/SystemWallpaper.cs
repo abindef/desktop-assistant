@@ -26,8 +26,8 @@ namespace DesktopAssistant.Services
         public static string WallpaperDirectory { get; } =
             Path.Combine(ConfigStore.DataDirectory, "wallpaper");
 
-        /// <summary>当前日历壁纸文件路径。</summary>
-        public static string CalendarWallpaperPath => Path.Combine(WallpaperDirectory, "little-prince.bmp");
+        /// <summary>当前日历壁纸文件路径（PNG 无损，体积远小于旧 BMP）。</summary>
+        public static string CalendarWallpaperPath => Path.Combine(WallpaperDirectory, "little-prince.png");
 
         /// <summary>读取当前系统壁纸路径。</summary>
         public static string GetCurrent()

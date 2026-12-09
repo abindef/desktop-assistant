@@ -133,6 +133,12 @@ namespace DesktopAssistant.Core
         /// <summary>壁纸已固定在用户指定的日期。</summary>
         public bool IsPinned => _pinnedDate.HasValue;
 
+        /// <summary>当前固定的日期；null 表示跟随系统今天。供截图等临时改动的还原使用。</summary>
+        public DateTime? PinnedDate => _pinnedDate;
+
+        /// <summary>纸卡当前显示的日期。</summary>
+        public DateTime Date => _date;
+
         /// <summary>日历页按钮文案：未固定时为动作，已固定时为更新。</summary>
         public string SetButtonText => IsPinned ? "更新壁纸日期" : "一键设为壁纸";
 

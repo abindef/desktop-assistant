@@ -411,15 +411,28 @@ namespace DesktopAssistant.Core
             IsDeferring ? WarnSoftBrush : !IsRunning ? IdleSoftBrush : IsBreak ? BreakSoftBrush
             : IsWarning ? WarnSoftBrush : WorkSoftBrush;
 
-        /// <summary>圆环进度：把圆周换算成描边宽度的倍数，实现任意百分比的分段描边。</summary>
+        private DoubleCollection? _ringDashCache;
+        private double _ringDashProgress = -1;
+
+        /// <summary>
+        /// 圆环进度：把圆周换算成描边宽度的倍数，实现任意百分比的分段描边。
+        /// 绑定/布局会多次读取本属性；按进度缓存，值未变时返回同一实例，避免重复分配。
+        /// 进度变化必须新建实例——WPF 对引用相等的依赖属性值不会触发重绘。
+        /// </summary>
         public DoubleCollection RingDash
         {
             get
             {
-                var units = Math.PI * RingDiameter / RingStroke;
-                var dash = new DoubleCollection { Math.Clamp(_engine.Progress, 0, 1) * units, units };
-                dash.Freeze();
-                return dash;
+                var progress = Math.Clamp(_engine.Progress, 0, 1);
+                if (_ringDashCache is null || Math.Abs(progress - _ringDashProgress) > 0.0001)
+                {
+                    var units = Math.PI * RingDiameter / RingStroke;
+                    var dash = new DoubleCollection { progress * units, units };
+                    dash.Freeze();
+                    _ringDashCache = dash;
+                    _ringDashProgress = progress;
+                }
+                return _ringDashCache;
             }
         }
 

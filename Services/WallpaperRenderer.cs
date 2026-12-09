@@ -83,21 +83,30 @@ namespace DesktopAssistant.Services
             var pxH = (int)Math.Round(dpiH * dpi.DpiScaleY);
             if (pxW <= 0 || pxH <= 0) { pxW = 3840; pxH = 2160; }
 
+            // 壁纸是矢量纸卡，长边封顶 2560px：4K 屏肉眼无差，位图内存降至 1/2.25
+            const int maxEdge = 2560;
+            if (pxW > maxEdge || pxH > maxEdge)
+            {
+                var k = (double)maxEdge / Math.Max(pxW, pxH);
+                pxW = (int)Math.Round(pxW * k);
+                pxH = (int)Math.Round(pxH * k);
+            }
+
             // 按虚拟桌面 DIP 尺寸布局，确保 Viewbox / 纸卡定位完成
             if (_window is Windows.WallpaperWindow wallpaper)
                 wallpaper.PrepareForRender();
             _window.UpdateLayout();
 
-            // RenderTargetBitmap 用物理像素尺寸 + 实际 DPI 渲染，得到与桌面 1:1 的位图
+            // RenderTargetBitmap 落在 LOH 且不可 Dispose；降分辨率是降低 LOH 压力的主要手段
             var bmp = new RenderTargetBitmap(pxW, pxH, dpi.PixelsPerInchX, dpi.PixelsPerInchY,
                 PixelFormats.Pbgra32);
             bmp.Render(_window);
-            bmp.Freeze();
-
-            var encoder = new BmpBitmapEncoder();
+            // PNG 无损且体积远小于 BMP（原 32MB → 约 1–3MB），Windows 壁纸原生支持
+            var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(bmp));
-            using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
-            encoder.Save(stream);
+            using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read))
+                encoder.Save(stream);
+            // 位图与编码器随方法返回脱离作用域，由 GC 回收；降分辨率已显著降低 LOH 单对象体积
 
             // 渲染完成后隐藏离屏窗口，避免长期占用窗口资源
             _window.Hide();

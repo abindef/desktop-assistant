@@ -38,6 +38,9 @@ namespace DesktopAssistant.Dev
                                               OverlayWindow overlay, WallpaperWindow wallpaper,
                                               string dir)
         {
+            // 截图会临时固定壁纸日期；记录原值以便结束时还原，避免污染用户真实配置
+            var savedPinned = state.Wallpaper.PinnedDate;
+            var savedDate = state.Wallpaper.Date;
             try
             {
                 await Task.Delay(450);                       // 等首帧布局完成
@@ -97,6 +100,18 @@ namespace DesktopAssistant.Dev
             }
             finally
             {
+                // 还原截图期间临时固定的日期，保持用户配置原样
+                try
+                {
+                    if (savedPinned.HasValue)
+                        state.Wallpaper.Pin(savedDate);
+                    else
+                        state.Wallpaper.PinToday();
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Warn("ShotMode", "还原壁纸日期失败", "impact=config", ex);
+                }
                 Application.Current.Shutdown();
             }
         }
