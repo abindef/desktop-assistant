@@ -10,8 +10,11 @@ namespace DesktopAssistant.Services
         private readonly NotifyIcon _icon;
         private readonly ToolStripMenuItem _runItem;
         private readonly ToolStripMenuItem _breakItem;
+        private readonly ToolStripMenuItem _snowToggleItem;
+        private readonly ToolStripMenuItem _snowPauseItem;
         private readonly Core.AppState _state;
         private readonly PropertyChangedEventHandler _handler;
+        private readonly PropertyChangedEventHandler _snowHandler;
 
         public event Action? ShowRequested;
         public event Action? ExitRequested;
@@ -28,6 +31,16 @@ namespace DesktopAssistant.Services
             _breakItem = new ToolStripMenuItem("立马休息一下", null, (_, _) => _state.ToggleModeCommand.Execute(null));
             menu.Items.Add(_runItem);
             menu.Items.Add(_breakItem);
+
+            menu.Items.Add(new ToolStripSeparator());
+            _snowToggleItem = new ToolStripMenuItem("开启飘雪", null, (_, _) => _state.Snow.Toggle());
+            _snowPauseItem = new ToolStripMenuItem("暂停飘雪", null, (_, _) =>
+            {
+                if (_state.Snow.IsPaused) _state.Snow.Resume();
+                else _state.Snow.Pause();
+            });
+            menu.Items.Add(_snowToggleItem);
+            menu.Items.Add(_snowPauseItem);
 
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(new ToolStripMenuItem("退出", null, (_, _) => ExitRequested?.Invoke()));
@@ -51,8 +64,29 @@ namespace DesktopAssistant.Services
                         : _state.IsDeferring ? "现在休息（已延后）"
                         : "立马休息一下";
             };
+
+            // 托盘的两项飘雪菜单直接订阅 SnowState，避免与计时状态混在一起
+            PropertyChangedEventHandler snowHandler = (_, e) =>
+            {
+                if (e.PropertyName is nameof(Core.SnowState.Enabled) or nameof(Core.SnowState.IsActive)
+                    or nameof(Core.SnowState.IsPaused))
+                    RefreshSnowMenu();
+            };
+            state.Snow.PropertyChanged += snowHandler;
+            _snowHandler = snowHandler;
+
             state.PropertyChanged += _handler;
             _runItem.Text = state.IsRunning ? "暂停计时" : "继续计时";
+            RefreshSnowMenu();
+        }
+
+        /// <summary>飘雪菜单随开关与暂停态刷新：关闭时暂停项禁用。</summary>
+        private void RefreshSnowMenu()
+        {
+            var snow = _state.Snow;
+            _snowToggleItem.Text = snow.Enabled ? "关闭飘雪" : "开启飘雪";
+            _snowPauseItem.Text = snow.PauseButtonText;
+            _snowPauseItem.Enabled = snow.Enabled;
         }
 
         public void ShowBalloon(string title, string text, int timeoutMs = 4000)
@@ -72,6 +106,7 @@ namespace DesktopAssistant.Services
         public void Dispose()
         {
             _state.PropertyChanged -= _handler;
+            _state.Snow.PropertyChanged -= _snowHandler;
             _icon.Visible = false;
             _icon.Dispose();
         }

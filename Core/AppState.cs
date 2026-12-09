@@ -86,6 +86,7 @@ namespace DesktopAssistant.Core
             Calendar = new CalendarState();      // 小王子日历：2026-12 ~ 2027-12（独立视图状态）
             Wallpaper = new WallpaperState(_store);   // 桌面撕台日历（被动视图状态）
             BreakQuote = new BreakQuoteState();       // 休息页随机金句（进入休息取一句）
+            Snow = new SnowState(_store);             // 桌面飘雪悬浮层（开关/暂停/密度/帧率）
             Calendar.PinRequested += date => Wallpaper.Pin(date);
 
             ToggleRunCommand = new RelayCommand(ToggleRun);
@@ -117,6 +118,9 @@ namespace DesktopAssistant.Core
 
         /// <summary>休息页随机金句的状态入口，视图用 {Binding BreakQuote.X} 访问。</summary>
         public BreakQuoteState BreakQuote { get; }
+
+        /// <summary>桌面飘雪的状态与命令入口，视图用 {Binding Snow.X} 访问。</summary>
+        public SnowState Snow { get; }
 
         /// <summary>首页插画：专注/休息两种情境，随阶段切换。</summary>
         public string HomeIllustrationKey => IsBreak ? "Ill.PrinceRose" : "Ill.FoxWheat";
@@ -246,6 +250,7 @@ namespace DesktopAssistant.Core
             OnPropertyChanged(nameof(IsSystemLocked));
             OnPropertyChanged(nameof(IsDoNotDisturb));
             SyncWallpaperBreak();
+            Snow.SetLocked(locked);
             SystemLockChanged?.Invoke(locked);
         }
 
@@ -399,7 +404,7 @@ namespace DesktopAssistant.Core
             get
             {
                 var v = typeof(AppState).Assembly.GetName().Version;
-                return v == null ? "2.3.2" : $"{v.Major}.{v.Minor}.{v.Build}";
+                return v == null ? "2.4.0" : $"{v.Major}.{v.Minor}.{v.Build}";
             }
         }
 

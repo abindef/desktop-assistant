@@ -48,6 +48,19 @@ namespace DesktopAssistant.Core
         /// </summary>
         public string WallpaperMonthLayout { get; set; } = "left";
 
+        // ---------------------------------------------------------- 桌面飘雪
+        /// <summary>是否启用桌面飘雪悬浮层（默认关闭，功能为增强项）。</summary>
+        public bool SnowEnabled { get; set; }
+
+        /// <summary>雪花粒子数量，SnowState 归一化到 20–200。</summary>
+        public int SnowDensity { get; set; } = 60;
+
+        /// <summary>渲染帧率上限，SnowState 归一化到 15–60。</summary>
+        public int SnowFps { get; set; } = 30;
+
+        /// <summary>锁屏时暂停渲染，避免在安全桌面空耗 CPU（默认开启）。</summary>
+        public bool SnowPauseWhenLocked { get; set; } = true;
+
         public StatsData Stats { get; set; } = new();
     }
 

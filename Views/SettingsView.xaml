@@ -191,6 +191,90 @@
                 </StackPanel>
             </Border>
 
+            <!-- 桌面飘雪 -->
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="桌面飘雪" Style="{StaticResource T.H2}" />
+                    <TextBlock Text="壁纸上方的轻量粒子动画，鼠标可穿透，不遮挡桌面图标"
+                               Style="{StaticResource T.Caption}" Margin="0,4,0,10" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="开启桌面飘雪" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="{Binding Snow.StatusText}" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding Snow.Enabled, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="粒子数量" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="20–200 片，低配机器建议 60 以下" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <c:NumberBox Grid.Column="1" Value="{Binding Snow.Density, Mode=TwoWay}"
+                                     Minimum="20" Maximum="200" Step="10" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="帧率上限" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="15–60 帧/秒，默认 30 已足够顺滑" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <c:NumberBox Grid.Column="1" Value="{Binding Snow.Fps, Mode=TwoWay}"
+                                     Minimum="15" Maximum="60" Step="5" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="锁屏时暂停" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="锁屏与免打扰期间停止渲染，省电省 CPU" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" Style="{StaticResource Toggle}"
+                                  IsChecked="{Binding Snow.PauseWhenLocked, Mode=TwoWay}" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" />
+
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="临时暂停" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="只停当前会话，重启后仍按上方开关恢复" Style="{StaticResource RowHint}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="{Binding Snow.PauseButtonText}"
+                                Command="{Binding Snow.TogglePauseCommand}" IsEnabled="{Binding Snow.Enabled}"
+                                Style="{StaticResource Btn.Secondary}" Height="34" MinWidth="88"
+                                FontSize="12.5" VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
             <!-- 系统联动 -->
             <Border Style="{StaticResource Card}" Margin="0,14,0,0">
                 <StackPanel>

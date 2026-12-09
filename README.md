@@ -1,6 +1,6 @@
 # 桌面助手（Desktop Assistant）
 
-常驻托盘的 Windows 桌面工具：**工作/休息节奏提醒** + **小王子撕台历壁纸**（农历、二十四节气、月历）。到点全屏遮罩打断，休息时切换聚焦语句。数据本地生成，不联网。当前版本 **v2.3.2**。
+常驻托盘的 Windows 桌面工具：**工作/休息节奏提醒** + **小王子撕台历壁纸**（农历、二十四节气、月历）+ **桌面飘雪**。到点全屏遮罩打断，休息时切换聚焦语句。数据本地生成，不联网。当前版本 **v2.4.0**。
 
 ![计时页](shots/shot-timer.png)
 
@@ -33,7 +33,9 @@ dotnet run                      # 从源码运行
 
 **日历** — 覆盖 2026-12-01 ~ 2027-12-31（396 天），每日一句取自 476 条金句库（种子 `20270101`，mulberry32 + Fisher–Yates，周期内不重复）。含二十四节气、农历（如「丙午年·十月三十」）、今天随机角标（♥/★ 按日期确定性）。方向键翻日/周，PageUp/PageDown 翻月，T 回今天。6 幅矢量插画按日期/情境轮换。
 
-**设置** — 工作时长（1–240 分）、休息时长（1–60 分）、提示音、全屏遮罩、允许跳过、桌面日历、休息聚焦、锁屏跳过、结束自动锁屏、窗口置顶、开机自启、统计清空。各项即时生效并落盘。
+**桌面飘雪** — 壁纸上方的透明悬浮粒子层：雪花大小、下落速度、横向摆动各不相同。鼠标穿透、非置顶，不遮挡桌面图标与应用窗口；覆盖整个虚拟桌面，多显示器均可显示。默认关闭，可在设置页或托盘菜单开启、暂停、继续、关闭；支持调粒子数（20–200）与帧率上限（15–60）。详见第 5 节。
+
+**设置** — 工作时长（1–240 分）、休息时长（1–60 分）、提示音、全屏遮罩、允许跳过、桌面日历、休息聚焦、桌面飘雪、锁屏跳过、结束自动锁屏、窗口置顶、开机自启、统计清空。各项即时生效并落盘。
 
 ![日历页](shots/shot-calendar.png)
 
@@ -51,6 +53,7 @@ dotnet run                      # 从源码运行
 | 托盘/遮罩 | `Services/TrayService.cs`、`Windows/OverlayWindow.xaml` | 托盘菜单与气泡；全屏遮罩 |
 | 日历 | `Core/LittlePrinceCalendar.cs`、`QuoteLibrary.cs`、`LunarDate.cs`、`SolarTerms.cs`、`CalendarState.cs` | 日期→金句映射、农历、节气、月历网格 |
 | 壁纸 | `Core/WallpaperState.cs`、`Services/SystemWallpaper.cs`、`WallpaperRenderer.cs`、`Windows/WallpaperWindow.xaml` | 数据源、系统壁纸 API、物理分辨率渲染、离屏渲染源 |
+| 飘雪 | `Core/SnowState.cs`、`Windows/SnowWindow.xaml(.cs)` | 开关/密度/帧率/暂停状态；透明悬浮窗、粒子物理与节流绘制 |
 | 插画 | `Themes/Illustrations.xaml`、`Core/IllustrationPicker.cs` | 6 幅矢量插画与选择策略 |
 | 视图 | `Views/HomeView`、`CalendarView`、`SettingsView` | 计时/日历/设置三页，左侧竖向导航 |
 
@@ -72,11 +75,45 @@ dotnet run                      # 从源码运行
 
 **存储**：`tasks.json` / `marks.json` / `reminders.json` 三个独立文件，各自原子写入，带 `schemaVersion`，与 `config.json` 分离。
 
-**落地顺序**：P1 数据模型 → P2 待办页 UI → P3 重要信息与双向引用 → P4 提醒引擎 → P5 壁纸可选显示。目标 v2.4.0（MINOR）。
+**落地顺序**：P1 数据模型 → P2 待办页 UI → P3 重要信息与双向引用 → P4 提醒引擎 → P5 壁纸可选显示。目标 v2.5.0（MINOR，v2.4.0 已被桌面飘雪占用）。
 
 ---
 
-## 5. 视觉与数据
+## 5. 桌面飘雪
+
+独立透明悬浮窗覆盖虚拟桌面，在壁纸上方持续绘制飘落雪花。默认关闭，属增强玩法，不影响计时、壁纸与锁屏逻辑。
+
+**实现方式** — 不使用 WorkerW 嵌入（本机 Win11/150% DPI 下 DWM 不合成该层，壁纸功能已有此结论），也不改系统壁纸（静态位图无法逐帧动画）。采用一个 `WindowStyle=None`、`AllowsTransparency=True` 的 WPF 窗口：
+
+- 鼠标穿透：`WS_EX_TRANSPARENT`；不抢焦点：`WS_EX_NOACTIVATE`；不入任务栏/Alt+Tab：`WS_EX_TOOLWINDOW` + `ShowInTaskbar=False`。
+- 层级非置顶：位于壁纸与桌面图标之上、普通应用窗口之下——看得见桌面时飘雪，打开应用后被自然遮住，不干扰工作。
+- 粒子由单个 `FrameworkElement.OnRender` 用 `DrawingContext` 批量绘制，不生成数百个 UIElement，布局与命中测试开销为零；透明度用 6 档冻结笔刷，避免每帧分配对象。
+- 位置更新与绘制解耦：宿主以 `CompositionTarget.Rendering` 驱动，按目标帧率节流。
+
+**雪花参数** — 每片独立：半径 1.1–3.7 px（大小不一）；下落速度随半径增大，约 28–69 px/s（快慢不同）；水平位置为 `基准X + sin(相位)×摆幅`，摆幅 6–28 px、角频率 0.4–1.3 rad/s（轻微横向摆动）。落到底部后从顶部重生并重新随机化。
+
+**运行平台与依赖** — Windows 10/11 + .NET 8 Desktop Runtime（与主程序相同，无额外依赖）；仅用 WPF 与 user32 窗口样式 API，不需管理员权限、不联网。
+
+**性能与资源控制** — 帧率上限 15–60（默认 30，桌面装饰无需 60fps）；粒子数上限 200（默认 60，可设 20–200）；两处均在 `SnowState` 中钳制。dt 上限 0.1 秒，防止最小化/卡顿后雪花瞬移。暂停或锁屏时退订 `CompositionTarget.Rendering`，CPU 归零并定格最后一帧；关闭则隐藏窗口并停止渲染。
+
+**多显示器** — 窗口按 `SystemParameters.VirtualScreen*` 铺满整个虚拟桌面，粒子在全屏范围随机分布，多显示器均可显示；显示器布局变化时重算覆盖范围。
+
+**开机自启** — 沿用主程序「开机自启」设置（注册表 `Run` 键，`--tray` 静默启动）。飘雪开关状态持久化在 `config.json`，程序自启后自动按上次设置恢复；暂停是会话态，不持久化。
+
+**开启 / 暂停 / 关闭** —
+
+| 操作 | 设置页 | 托盘菜单 | 行为 |
+|---|---|---|---|
+| 开启 | 「开启桌面飘雪」开关打开 | 「开启飘雪」 | 写盘并立即显示、开始渲染 |
+| 暂停 | 「临时暂停」按钮 | 「暂停飘雪」 | 会话内定格，可继续；不写盘 |
+| 继续 | 「继续飘雪」按钮 | 「继续飘雪」 | 恢复动画 |
+| 关闭 | 开关关闭 | 「关闭飘雪」 | 隐藏窗口、停止渲染并写盘 |
+
+暂停/锁屏期间「临时暂停」按钮与托盘暂停项自动禁用或切换文案，避免误操作。
+
+---
+
+## 6. 视觉与数据
 
 - 视觉令牌集中在 `Themes/Theme.xaml`，页面不硬编码颜色。主色 `#2563EB`，休息 `#0E9F6E`，即将休息 `#F97316`，危险 `#DC2626`；窗口 486×752，圆角 14。
 - 配置与统计：`%APPDATA%\DesktopAssistant\config.json`；错误日志 `error.log`（仅出错时写）；原壁纸路径 `wallpaper\original-wallpaper.txt`。
@@ -84,7 +121,7 @@ dotnet run                      # 从源码运行
 
 ---
 
-## 6. 图标
+## 7. 图标
 
 蓝色渐变圆角底 + 米金弯月 + 四角星芒，7 个尺寸（16/24/32/48/64/128/256）嵌入 exe，资源管理器、任务栏、托盘、标题栏统一使用。修改后运行 `python tools/make_icon.py` 并 `dotnet build -t:Rebuild`（增量编译不会重新嵌入图标）。
 
@@ -92,19 +129,19 @@ dotnet run                      # 从源码运行
 
 ---
 
-## 7. 开发者
+## 8. 开发者
 
 ```bash
 DesktopAssistant.exe --shot shots   # 用 WPF 渲染管线输出各页面 PNG（不受遮挡/缩放影响）
 ```
 
-目录：`Core/`（状态与数据）、`Views/`（三页）、`Windows/`（遮罩与壁纸）、`Services/`（托盘、图标、锁屏、壁纸）、`Themes/`（主题与插画）、`Dev/ShotMode.cs`、`tools/make_icon.py`、`shots/`（配图）。
+目录：`Core/`（状态与数据，含 `SnowState`）、`Views/`（三页）、`Windows/`（遮罩、壁纸、飘雪悬浮窗）、`Services/`（托盘、图标、锁屏、壁纸）、`Themes/`（主题与插画）、`Dev/ShotMode.cs`、`tools/make_icon.py`、`shots/`（配图）。
 
 已知取舍：无全局快捷键；延后固定 5 分钟且无次数上限；遮罩只覆盖屏幕，不劫持输入。
 
 ---
 
-## 8. 版本历史
+## 9. 版本历史
 
 规则：`MAJOR.MINOR.PATCH`。MAJOR = 架构/数据格式不兼容，MINOR = 新增功能，PATCH = 视觉/文案/一致性/缺陷修复。版本号唯一来源为 `DesktopAssistant.csproj` 的 `<Version>`。
 
@@ -122,3 +159,4 @@ DesktopAssistant.exe --shot shots   # 用 WPF 渲染管线输出各页面 PNG（
 | v2.3.0 | 纸卡新增农历日期（内置 `ChineseLunisolarCalendar`） |
 | v2.3.1 | 农历全中文表述；两处日期行字体/配色统一 |
 | v2.3.2 | 图标生成脚本同步为弯月星芒；图标文档修正 |
+| v2.4.0 | 新增桌面飘雪：透明悬浮窗粒子层，鼠标穿透、多显示器、帧率与粒子上限、暂停/锁屏、托盘与设置双入口 |

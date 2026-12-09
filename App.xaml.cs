@@ -18,6 +18,7 @@ namespace DesktopAssistant
         private OverlayWindow? _overlay;
         private WallpaperWindow? _wallpaper;
         private WallpaperRenderer? _wallpaperRenderer;
+        private SnowWindow? _snow;
         private TrayService? _tray;
 
         protected override void OnStartup(StartupEventArgs e)
@@ -48,6 +49,7 @@ namespace DesktopAssistant
             _main = new MainWindow(_state);
             _overlay = new OverlayWindow(_state);
             _wallpaper = new WallpaperWindow(_state);
+            _snow = new SnowWindow(_state.Snow);
 
             // 开发期截图模式：渲染各页面后退出，不启动托盘与计时提示
             if (shotDir != null)
@@ -90,6 +92,24 @@ namespace DesktopAssistant
             }
 
             InitWallpaper();
+            InitSnow();
+        }
+
+        /// <summary>
+        /// 桌面飘雪：透明悬浮层只在总开关开启时显示，锁屏/暂停由 SnowState 统一裁决。
+        /// 句柄就绪后应用初始状态，保证覆盖虚拟桌面时 DPI 上下文已建立。
+        /// </summary>
+        private void InitSnow()
+        {
+            if (_snow == null || _state == null) return;
+            try
+            {
+                Dispatcher.BeginInvoke(new Action(() => _snow.ApplyInitial()));
+            }
+            catch
+            {
+                // 飘雪是增强功能，失败不影响计时与壁纸
+            }
         }
 
         /// <summary>
@@ -173,6 +193,7 @@ namespace DesktopAssistant
             _tray?.Dispose();
             _overlay?.ForceClose();
             _wallpaper?.ForceClose();
+            _snow?.ForceClose();
             _main?.ForceClose();
             Shutdown();
         }

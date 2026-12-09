@@ -1,0 +1,11 @@
+<Window x:Class="DesktopAssistant.Windows.SnowWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="桌面飘雪" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="False" ResizeMode="NoResize" Focusable="False"
+        WindowStartupLocation="Manual" SnapsToDevicePixels="False">
+
+    <!-- 粒子由一个自绘 FrameworkElement 承载，避免数百个 UIElement 的布局开销 -->
+    <local:SnowCanvas x:Name="Canvas" xmlns:local="clr-namespace:DesktopAssistant.Windows" />
+
+</Window>
