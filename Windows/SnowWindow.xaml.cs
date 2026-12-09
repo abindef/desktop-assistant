@@ -34,13 +34,16 @@ namespace DesktopAssistant.Windows
 
         // 4 档景深：小雪花多、大雪花少，兼顾层次与绘制成本
         private const int TierCount = 4;
-        private static readonly double[] TierRadii = { 2.0, 2.9, 3.8, 4.7 };
+        // 半径放大到 3–9px：原先 2–4.7px 太小，六角枝晶糊成小星号，看不出雪花形态。
+        // 放大后主臂与侧枝才有足够像素呈现，视觉上接近 ❄️ 的星状结晶。
+        private static readonly double[] TierRadii = { 3.0, 4.6, 6.6, 9.2 };
         private static readonly byte[] TierAlphas = { 70, 120, 175, 225 };
-        private static readonly double[] TierThickness = { 0.75, 0.9, 1.05, 1.2 };
-        // 单处分枝即可表达结晶感：小雪花仅 2–4.7px，多处分枝在屏幕上不可辨，
-        // 却让线段数翻倍。0.55 处最接近真实雪花的侧枝位置。
-        private static readonly double[] BranchPositions = { 0.55 };
-        private static readonly double[] LineEnds = { -1.0, 1.0 };
+        private static readonly double[] TierThickness = { 0.85, 1.0, 1.15, 1.35 };
+        // 经典星状雪晶：每条主臂带两对 60° 侧枝，位置/长度按半径比例缩放。
+        // 最小档只画主臂（像素不足画侧枝反而糊成一团），最大档加次级枝与臂尖分叉。
+        private static readonly double[] BranchAt = { 0.34, 0.60 };
+        private const double BranchLengthFactor = 0.27;
+        private const double BranchAngle = Math.PI / 3.0;
 
         // 冻结的笔刷与几何体：每帧只做 DrawGeometry，不重复构造路径
         private static readonly Pen[] SnowPens = BuildPens();
@@ -66,8 +69,9 @@ namespace DesktopAssistant.Windows
         }
 
         /// <summary>
-        /// 六角对称结晶：3 条贯穿线即构成 6 个辐条（原实现画 6 条贯穿线，互为反向重复）。
-        /// 每条线在两端各带两处分枝，覆盖全部 6 个方向。一次构造、全局冻结复用。
+        /// 经典星状雪晶（stellar dendrite）：6 条主臂呈 60° 对称，每条主臂在 0.34/0.60
+        /// 半径处各带一对 60° 侧枝，形似 ❄️。最大档再叠加侧枝上的次级小枝与臂尖 Y 分叉，
+        /// 让大雪花有蕨叶状细节。全部按半径比例缩放，一次构造、全局冻结复用。
         /// </summary>
         private static StreamGeometry[] BuildGeometries()
         {
@@ -75,34 +79,64 @@ namespace DesktopAssistant.Windows
             for (var tier = 0; tier < TierCount; tier++)
             {
                 var r = TierRadii[tier];
+                var branchLen = r * BranchLengthFactor;
                 var geometry = new StreamGeometry();
                 using (var ctx = geometry.Open())
                 {
-                    // 0°/60°/120° 三条贯穿线 = 六角星的全部六个方向
-                    for (var arm = 0; arm < 3; arm++)
+                    for (var arm = 0; arm < 6; arm++)
                     {
                         var a = arm * Math.PI / 3.0;
                         var dx = Math.Cos(a);
                         var dy = Math.Sin(a);
 
-                        ctx.BeginFigure(new Point(-dx * r, -dy * r), false, false);
+                        // 主臂：从中心到尖端
+                        ctx.BeginFigure(new Point(0, 0), false, false);
                         ctx.LineTo(new Point(dx * r, dy * r), true, false);
 
-                        // 正负两端都加分枝，等价于原 6-arm 版本但线段数减半
-                        foreach (var sign in LineEnds)
+                        // 最小档像素不足，画侧枝反而糊成一团，只保留主臂
+                        if (tier == 0) continue;
+
+                        // 每臂两对 60° 侧枝
+                        foreach (var t in BranchAt)
                         {
-                            foreach (var t in BranchPositions)
+                            var bx = dx * r * t;
+                            var by = dy * r * t;
+                            for (var side = -1; side <= 1; side += 2)
                             {
-                                var bx = dx * r * t * sign;
-                                var by = dy * r * t * sign;
-                                var length = r * 0.30 * (1.15 - t);
-                                for (var side = -1; side <= 1; side += 2)
+                                var ba = a + side * BranchAngle;
+                                var mx = bx + Math.Cos(ba) * branchLen;
+                                var my = by + Math.Sin(ba) * branchLen;
+                                ctx.BeginFigure(new Point(bx, by), false, false);
+                                ctx.LineTo(new Point(mx, my), true, false);
+
+                                // 最大档：侧枝末端再生一对次级小枝，形成蕨叶质感
+                                if (tier == TierCount - 1)
                                 {
-                                    var ba = a + side * 0.9;
-                                    ctx.BeginFigure(new Point(bx, by), false, false);
-                                    ctx.LineTo(new Point(bx + Math.Cos(ba) * length,
-                                                         by + Math.Sin(ba) * length), true, false);
+                                    var subLen = branchLen * 0.5;
+                                    var sa1 = ba - BranchAngle * 0.6;
+                                    var sa2 = ba + BranchAngle * 0.6;
+                                    ctx.BeginFigure(new Point(mx, my), false, false);
+                                    ctx.LineTo(new Point(mx + Math.Cos(sa1) * subLen,
+                                                         my + Math.Sin(sa1) * subLen), true, false);
+                                    ctx.BeginFigure(new Point(mx, my), false, false);
+                                    ctx.LineTo(new Point(mx + Math.Cos(sa2) * subLen,
+                                                         my + Math.Sin(sa2) * subLen), true, false);
                                 }
+                            }
+                        }
+
+                        // 最大档：臂尖 Y 形分叉
+                        if (tier == TierCount - 1)
+                        {
+                            var ex = dx * r;
+                            var ey = dy * r;
+                            var tipLen = r * 0.20;
+                            for (var side = -1; side <= 1; side += 2)
+                            {
+                                var ta = a + side * BranchAngle * 0.7;
+                                ctx.BeginFigure(new Point(ex, ey), false, false);
+                                ctx.LineTo(new Point(ex + Math.Cos(ta) * tipLen,
+                                                     ey + Math.Sin(ta) * tipLen), true, false);
                             }
                         }
                     }
