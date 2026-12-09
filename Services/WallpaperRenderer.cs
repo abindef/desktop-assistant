@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using DesktopAssistant.Core;
 
 namespace DesktopAssistant.Services
 {
@@ -32,7 +33,11 @@ namespace DesktopAssistant.Services
         {
             lock (_gate)
             {
-                if (_busy) return false;
+                if (_busy)
+                {
+                    AppLog.Debug("Wallpaper", "刷新跳过：上一次渲染尚未结束");
+                    return false;
+                }
                 _busy = true;
             }
 
@@ -53,10 +58,13 @@ namespace DesktopAssistant.Services
 
                 var target = SystemWallpaper.CalendarWallpaperPath;
                 RenderToBmp(target);
-                return SystemWallpaper.Set(target);
+                var ok = SystemWallpaper.Set(target);
+                AppLog.Info("Wallpaper", "壁纸刷新完成", $"enabled=true applied={ok}");
+                return ok;
             }
-            catch
+            catch (Exception ex)
             {
+                AppLog.Error("Wallpaper", "壁纸渲染异常", $"enabled={enabled} impact=decoration-only", ex);
                 return false;
             }
             finally

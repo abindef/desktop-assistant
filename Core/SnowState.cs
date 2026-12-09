@@ -96,6 +96,7 @@ namespace DesktopAssistant.Core
         {
             var v = Normalize(raw);
             if (_mode == v) return;
+            AppLog.Info("Snow", "显示模式切换", $"from={_mode} to={v}");
             _mode = v;
             _store.Config.SnowMode = v;
             _store.Save();

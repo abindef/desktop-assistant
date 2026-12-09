@@ -113,9 +113,10 @@ namespace DesktopAssistant.Core
                     File.Copy(file, target, overwrite: false);
                 }
             }
-            catch
+            catch (Exception ex)
             {
                 // 迁移是兼容逻辑，失败不影响新版本启动
+                AppLog.Warn("Config", "旧版配置迁移失败，使用默认配置", "impact=settings-reset", ex);
             }
         }
 
@@ -133,13 +134,15 @@ namespace DesktopAssistant.Core
                     Config = cfg;
                 }
             }
-            catch
+            catch (Exception ex)
             {
                 // 配置损坏时回退到默认值，不阻断启动
+                AppLog.Warn("Config", "配置读取失败，回退默认值", "impact=settings-reset", ex);
                 Config = new AppConfig();
             }
 
-            RolloverIfNeeded();
+            if (RolloverIfNeeded())
+                AppLog.Info("Config", "跨天统计已清零", $"today={DateTime.Now:yyyy-MM-dd}");
         }
 
         public void Save()
@@ -151,9 +154,10 @@ namespace DesktopAssistant.Core
                 File.WriteAllText(tmp, JsonSerializer.Serialize(Config, JsonOptions));
                 File.Move(tmp, FilePath, true);
             }
-            catch
+            catch (Exception ex)
             {
                 // 写盘失败不影响运行
+                AppLog.Warn("Config", "配置写盘失败", "impact=not-persisted", ex);
             }
         }
 

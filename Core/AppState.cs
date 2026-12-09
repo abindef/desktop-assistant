@@ -107,6 +107,8 @@ namespace DesktopAssistant.Core
 
             _engine.Start();
             _lastTick = DateTime.UtcNow;
+            AppLog.Info("Timer", "计时引擎启动",
+                $"work={cfg.WorkMinutes}min break={cfg.BreakMinutes}min warn={cfg.WarnSeconds}s statsDate={cfg.Stats.Date}");
         }
 
         // -------------------------------------------------------- 日历
@@ -153,6 +155,7 @@ namespace DesktopAssistant.Core
                         break;
 
                     case TimerEventKind.BreakFinished:
+                        AppLog.Info("Timer", "休息阶段自然结束", "source=Natural");
                         _store.Config.Stats.Breaks++;
                         PersistStats();
                         NotifyStats();
@@ -266,6 +269,8 @@ namespace DesktopAssistant.Core
             var value = EffectiveBreak;
             if (value == _lastEffectiveBreak) return;   // 心跳每 200ms 调用，状态未变时零开销
             _lastEffectiveBreak = value;
+            AppLog.Info("State", "休息态真源变化",
+                $"effectiveBreak={value} phase={_engine.Phase} doNotDisturb={IsDoNotDisturb}");
             Wallpaper.IsBreak = value;
             BreakQuote.IsBreak = value;
             Snow.SetBreak(value);
@@ -285,6 +290,7 @@ namespace DesktopAssistant.Core
                 return;
             }
 
+            AppLog.Info("Break", "锁屏免打扰，静默跳过本轮休息", "source=WorkFinished");
             _store.Config.Stats.LockSkips++;
             PersistStats();
             NotifyStats();
@@ -297,14 +303,27 @@ namespace DesktopAssistant.Core
         /// <summary>休息结束，进入 5 秒静默窗口并记下当时的最后输入时间。</summary>
         private void ArmAutoLock()
         {
-            if (!_store.Config.AutoLockAfterBreak) return;
-            if (_session.IsLocked) return;          // 已经锁屏，无需再锁
+            if (!_store.Config.AutoLockAfterBreak)
+            {
+                AppLog.Debug("AutoLock", "未布防：设置已关闭");
+                return;
+            }
+            if (_session.IsLocked)
+            {
+                AppLog.Debug("AutoLock", "未布防：当前已锁屏");
+                return;          // 已经锁屏，无需再锁
+            }
 
             var mark = UserActivity.TryLastInputTick();
-            if (mark == null) return;               // 查不到输入时间就不做判定，宁可不锁
+            if (mark == null)
+            {
+                AppLog.Warn("AutoLock", "未布防：无法读取最后输入时间，放弃自动锁屏判定", "reason=GetLastInputInfo-failed");
+                return;               // 查不到输入时间就不做判定，宁可不锁
+            }
 
             _autoLockInputMark = mark.Value;
             _autoLockDeadline = DateTime.UtcNow.AddSeconds(AutoLockSeconds);
+            AppLog.Info("AutoLock", "休息结束已布防", $"window={AutoLockSeconds}s");
             NotifyAutoLock();
         }
 
@@ -324,13 +343,27 @@ namespace DesktopAssistant.Core
             _autoLockDeadline = null;
             NotifyAutoLock();
 
-            if (_session.IsLocked) return;
+            if (_session.IsLocked)
+            {
+                AppLog.Debug("AutoLock", "窗口到期：已锁屏，跳过");
+                return;
+            }
 
             var current = UserActivity.TryLastInputTick();
-            if (current == null) return;
-            if (current.Value != _autoLockInputMark) return;
+            if (current == null)
+            {
+                AppLog.Warn("AutoLock", "窗口到期：输入时间戳读取失败，放弃锁屏", "reason=GetLastInputInfo-failed");
+                return;
+            }
+            if (current.Value != _autoLockInputMark)
+            {
+                AppLog.Info("AutoLock", "窗口到期：检测到操作，取消自动锁屏", $"mark={_autoLockInputMark} current={current.Value}");
+                return;
+            }
 
-            UserActivity.LockWorkstation();
+            AppLog.Info("AutoLock", "窗口到期：无操作，执行锁屏", $"mark={current.Value}");
+            var locked = UserActivity.LockWorkstation();
+            if (!locked) AppLog.Warn("AutoLock", "锁屏调用返回失败", "api=LockWorkStation");
         }
 
         private void NotifyAutoLock()
@@ -446,6 +479,7 @@ namespace DesktopAssistant.Core
             _lastTick = DateTime.UtcNow;
 
             _snoozeDeadline = DateTime.UtcNow.AddSeconds(Math.Max(1, seconds));
+            AppLog.Info("Break", "延后休息", $"seconds={seconds}");
             NotifyTimer();
             NotifySnooze();
         }
@@ -455,6 +489,7 @@ namespace DesktopAssistant.Core
         {
             if (!_snoozeDeadline.HasValue) return;
 
+            AppLog.Info("Break", "取消延后，恢复计时");
             _snoozeDeadline = null;
             _engine.Start();
             _lastTick = DateTime.UtcNow;
@@ -465,6 +500,7 @@ namespace DesktopAssistant.Core
         /// <summary>立即进入休息（延后期满或用户主动触发）。</summary>
         private void EnterBreakNow()
         {
+            AppLog.Info("Break", "立即进入休息", $"fromSnooze={_snoozeDeadline.HasValue}");
             _snoozeDeadline = null;
             _engine.EnterBreak();
             _lastTick = DateTime.UtcNow;
@@ -750,9 +786,10 @@ namespace DesktopAssistant.Core
                     key.DeleteValue(RunValueName, throwOnMissingValue: false);
                 }
             }
-            catch
+            catch (Exception ex)
             {
                 // 无权限时静默失败，不影响主流程
+                AppLog.Warn("AutoStart", "开机自启注册表操作失败", $"enabled={enabled} impact=startup-only", ex);
             }
         }
 

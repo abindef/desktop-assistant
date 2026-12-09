@@ -1,6 +1,6 @@
 # 桌面助手（Desktop Assistant）
 
-常驻托盘的 Windows 桌面工具：**工作/休息节奏提醒** + **小王子撕台历壁纸**（农历、二十四节气、月历）+ **桌面飘雪**。到点全屏遮罩打断，休息时切换聚焦语句。数据本地生成，不联网。当前版本 **v2.5.2**。
+常驻托盘的 Windows 桌面工具：**工作/休息节奏提醒** + **小王子撕台历壁纸**（农历、二十四节气、月历）+ **桌面飘雪**。到点全屏遮罩打断，休息时切换聚焦语句。数据本地生成，不联网。当前版本 **v2.5.3**。
 
 ![计时页](shots/shot-timer.png)
 
@@ -163,9 +163,24 @@ dotnet run                      # 从源码运行
 ```bash
 DesktopAssistant.exe --shot shots       # 用 WPF 渲染管线输出各页面 PNG（不受遮挡/缩放影响）
 DesktopAssistant.exe --bench-snow       # 飘雪性能测量：忽略遮挡暂停，始终按配置渲染
+DesktopAssistant.exe --log-debug        # 开启 DEBUG 级日志（默认只记录 INFO 及以上）
 ```
 
-目录：`Core/`（状态与数据，含 `SnowState`）、`Views/`（三页）、`Windows/`（遮罩、壁纸、飘雪悬浮窗）、`Services/`（托盘、图标、锁屏、壁纸）、`Themes/`（主题与插画）、`Dev/ShotMode.cs`、`tools/make_icon.py`、`shots/`（配图）。
+目录：`Core/`（状态与数据，含 `SnowState`、`AppLog`）、`Views/`（三页）、`Windows/`（遮罩、壁纸、飘雪悬浮窗）、`Services/`（托盘、图标、锁屏、壁纸）、`Themes/`（主题与插画）、`Dev/ShotMode.cs`、`tools/make_icon.py`、`shots/`（配图）。
+
+**崩溃诊断日志** — 位于 `%APPDATA%\DesktopAssistant\`：
+
+| 文件 | 内容 | 轮转 |
+|---|---|---|
+| `app.log` | 全级别日志（DEBUG 需 `--log-debug` 开启） | 超过 512 KB 转为 `app.1.log` |
+| `error.log` | 仅 ERROR / FATAL，快速定位崩溃 | 超过 256 KB 转为 `error.1.log` |
+
+每行格式：`[时间.毫秒] [级别] [模块] 事件 | 上下文键=值`，异常随后附完整类型、消息与堆栈。三条覆盖：
+- **异常**：UI 线程（`DispatcherUnhandledException`）、后台线程（`AppDomain.UnhandledException`）、未观察任务（`TaskScheduler.UnobservedTaskException`）全部记为 FATAL/ERROR，含堆栈；
+- **关键分支与状态变更**：阶段切换、延后/取消、锁屏免打扰跳过、自动锁屏决策（布防/到期/取消）、休息态真源变化、模式切换、跨天清零；
+- **外部调用**：配置读写、注册表自启、WTS 通知注册、系统壁纸 API、悬浮窗样式，失败记录 Win32 错误码与异常。
+
+设计保证：同步写 + 每次 Flush，ERROR/FATAL 额外 `Flush(true)` 强制落盘，进程被终止也不丢；日志写入自身吞掉所有异常，绝不影响业务；只记 `key=value` 短上下文，不写配置全文、文件绝对路径或金句内容；200 ms 心跳与逐帧渲染不写日志，静默期零写入（实测稳态 CPU 0.47%）。
 
 已知取舍：无全局快捷键；延后固定 5 分钟且无次数上限；遮罩只覆盖屏幕，不劫持输入。
 
@@ -195,3 +210,4 @@ DesktopAssistant.exe --bench-snow       # 飘雪性能测量：忽略遮挡暂�
 | v2.5.0 | 飘雪显示时机三态（休息时/所有时间/关闭，默认休息时）：专注阶段隐藏窗口使 CPU 归零，休息时置顶于遮罩之上；托盘与设置页同步切换 |
 | v2.5.1 | 修复休息遮罩淡入时主窗口文字透出形成残影：遮罩底改为不透明并独立于动画，只对内容层淡入；飘雪由圆点改为六角结晶造型（冻结几何体，性能不变） |
 | v2.5.2 | 休息态判定收敛为单一真源 `EffectiveBreak`，壁纸/金句/飘雪/主窗口插画四处统一同步；性能优化：六角雪花几何体去冗余（3 贯穿线 + 6 向单分枝，线段减半，持续渲染 CPU 45.47%→40.16%）、心跳缓冲区复用、状态未变时零通知 |
+| v2.5.3 | 新增崩溃诊断日志：三条异常出口全覆盖（UI/后台/Task）、关键分支与状态变更/外部调用埋点、分级与轮转、错误强制落盘；不影响性能（静默期零写入） |

@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows.Forms;
+using DesktopAssistant.Core;
 
 namespace DesktopAssistant.Services
 {
@@ -53,7 +54,11 @@ namespace DesktopAssistant.Services
             menu.Items.Add(_snowPauseItem);
 
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(new ToolStripMenuItem("退出", null, (_, _) => ExitRequested?.Invoke()));
+            menu.Items.Add(new ToolStripMenuItem("退出", null, (_, _) =>
+            {
+                AppLog.Info("Tray", "托盘菜单触发退出");
+                ExitRequested?.Invoke();
+            }));
 
             _icon = new NotifyIcon
             {
@@ -112,9 +117,10 @@ namespace DesktopAssistant.Services
                 _icon.BalloonTipText = text;
                 _icon.ShowBalloonTip(timeoutMs);
             }
-            catch
+            catch (Exception ex)
             {
                 // 通知不可用时忽略
+                AppLog.Debug("Tray", "气泡通知失败", $"title={title}", ex);
             }
         }
 

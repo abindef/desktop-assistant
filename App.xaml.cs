@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Media;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using DesktopAssistant.Core;
 using DesktopAssistant.Services;
@@ -34,16 +35,28 @@ namespace DesktopAssistant
                 _mutex = new Mutex(true, @"Local\DesktopAssistant.SingleInstance", out var isFirst);
                 if (!isFirst)
                 {
+                    AppLog.Info("App", "检测到已有实例，本次启动退出", "source=SingleInstance");
                     Shutdown();
                     return;
                 }
             }
 
+            AppLog.SessionStarted(
+                typeof(App).Assembly.GetName().Version?.ToString() ?? "unknown",
+                $"tray={e.Args.Any(a => a == "--tray")} shot={shotDir != null} debug={e.Args.Any(a => a == "--log-debug")}");
+
+            // 三个异常出口：UI 线程、后台线程、未观察的 Task 异常。
+            // 任一漏掉都会出现"程序消失但没有日志"的情况，必须全覆盖。
+            AppLog.Configure(e.Args.Any(a => string.Equals(a, "--log-debug", StringComparison.OrdinalIgnoreCase)));
             DispatcherUnhandledException += (_, args) =>
             {
-                TryLog(args.Exception);
+                AppLog.Fatal("App", "UI 线程未处理异常", "source=Dispatcher", args.Exception);
                 args.Handled = true;
             };
+            AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+                AppLog.Fatal("App", "后台线程未处理异常", $"terminating={args.IsTerminating}", args.ExceptionObject as Exception);
+            TaskScheduler.UnobservedTaskException += (_, args) =>
+                AppLog.Error("App", "未观察的 Task 异常", "source=TaskScheduler", args.Exception);
 
             _state = new AppState();
             _main = new MainWindow(_state);
@@ -78,9 +91,10 @@ namespace DesktopAssistant
             {
                 _state.AttachSessionWindow(new System.Windows.Interop.WindowInteropHelper(_main).EnsureHandle());
             }
-            catch
+            catch (Exception ex)
             {
                 // 句柄创建失败时退化为轮询，不影响功能
+                AppLog.Warn("App", "WTS 会话通知挂载失败，退化为轮询", "impact=lock-detect-delayed", ex);
             }
 
             var startInTray = e.Args.Any(a =>
@@ -107,9 +121,10 @@ namespace DesktopAssistant
             {
                 Dispatcher.BeginInvoke(new Action(() => _snow.ApplyInitial()));
             }
-            catch
+            catch (Exception ex)
             {
                 // 飘雪是增强功能，失败不影响计时与壁纸
+                AppLog.Warn("Snow", "飘雪初始化失败", "impact=decoration-only", ex);
             }
         }
 
@@ -131,9 +146,10 @@ namespace DesktopAssistant
                 Dispatcher.BeginInvoke(new Action(() =>
                     _wallpaperRenderer?.Refresh(_state.Wallpaper.Enabled)));
             }
-            catch
+            catch (Exception ex)
             {
                 // 壁纸是增强功能，失败不影响计时、提醒与托盘
+                AppLog.Warn("Wallpaper", "壁纸初始化失败", "impact=decoration-only", ex);
             }
         }
 
@@ -146,6 +162,7 @@ namespace DesktopAssistant
         {
             if (_state == null || _state.IsDoNotDisturb) return;
 
+            AppLog.Info("Timer", "提前提醒触发", $"seconds={seconds} phase=Work");
             if (_state.Sound) SystemSounds.Asterisk.Play();
 
             if (_main is { IsVisible: true })
@@ -160,6 +177,7 @@ namespace DesktopAssistant
 
             if (_state.Sound) SystemSounds.Exclamation.Play();
 
+            AppLog.Info("Break", "进入休息", $"fullScreen={_state.FullScreenBreak} sound={_state.Sound}");
             if (_state.FullScreenBreak)
                 _overlay?.Present();
             else
@@ -168,6 +186,7 @@ namespace DesktopAssistant
 
         private void HideOverlay()
         {
+            AppLog.Info("Break", "休息结束，收起遮罩");
             _overlay?.Dismiss();
             if (_state is { Sound: true, IsDoNotDisturb: false }) SystemSounds.Asterisk.Play();
         }
@@ -178,6 +197,7 @@ namespace DesktopAssistant
         /// </summary>
         private void OnSystemLockChanged(bool locked)
         {
+            AppLog.Info("Session", "锁屏状态变化", $"locked={locked} break={_state?.IsBreak} deferring={_state?.IsDeferring}");
             if (locked)
             {
                 _overlay?.Dismiss();
@@ -190,6 +210,7 @@ namespace DesktopAssistant
 
         private void ExitApplication()
         {
+            AppLog.Info("App", "用户请求退出");
             _state?.Shutdown();
             _tray?.Dispose();
             _overlay?.ForceClose();
@@ -220,22 +241,9 @@ namespace DesktopAssistant
                 // 忽略
             }
 
+            AppLog.Info("App", "会话结束");
+            AppLog.Close();
             base.OnExit(e);
-        }
-
-        private static void TryLog(Exception ex)
-        {
-            try
-            {
-                Directory.CreateDirectory(ConfigStore.DataDirectory);
-                File.AppendAllText(
-                    Path.Combine(ConfigStore.DataDirectory, "error.log"),
-                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {ex}\n\n");
-            }
-            catch
-            {
-                // 日志失败不处理
-            }
         }
     }
 }

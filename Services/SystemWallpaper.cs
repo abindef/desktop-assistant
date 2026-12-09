@@ -44,9 +44,16 @@ namespace DesktopAssistant.Services
         /// </summary>
         public static bool Set(string imagePath)
         {
-            if (string.IsNullOrWhiteSpace(imagePath) || !File.Exists(imagePath)) return false;
-            return SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, imagePath,
+            if (string.IsNullOrWhiteSpace(imagePath) || !File.Exists(imagePath))
+            {
+                AppLog.Warn("Wallpaper", "壁纸文件不存在，跳过设置", $"exists={File.Exists(imagePath)}");
+                return false;
+            }
+            var ok = SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, imagePath,
                 new IntPtr(SPIF_UPDATEINIFILE | SPIF_SENDCHANGE));
+            if (!ok)
+                AppLog.Warn("Wallpaper", "系统壁纸 API 调用失败", $"win32Error={Marshal.GetLastWin32Error()}");
+            return ok;
         }
 
         /// <summary>确保壁纸目录存在。</summary>

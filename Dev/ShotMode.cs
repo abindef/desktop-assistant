@@ -91,6 +91,7 @@ namespace DesktopAssistant.Dev
             }
             catch (Exception ex)
             {
+                AppLog.Error("ShotMode", "截图流程异常", $"dir={Path.GetFileName(dir)}", ex);
                 File.AppendAllText(Path.Combine(dir, "shot-error.log"),
                     $"[{DateTime.Now:HH:mm:ss}] {ex}\n\n");
             }

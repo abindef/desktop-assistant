@@ -58,9 +58,10 @@ namespace DesktopAssistant
                 DwmSetWindowAttribute(handle, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */,
                     ref preference, sizeof(int));
             }
-            catch
+            catch (Exception ex)
             {
                 // 不支持时保持直角
+                AppLog.Debug("Window", "DWM 圆角设置失败，保持直角", "impact=visual-only", ex);
             }
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using DesktopAssistant.Core;
 
 namespace DesktopAssistant.Services
 {
@@ -70,11 +71,14 @@ namespace DesktopAssistant.Services
 
             try
             {
-                WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION);
+                var registered = WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION);
+                if (!registered)
+                    AppLog.Warn("Session", "WTS 通知注册失败，依赖轮询兜底", $"win32Error={Marshal.GetLastWin32Error()}");
             }
-            catch
+            catch (Exception ex)
             {
                 // 注册失败不影响轮询兜底
+                AppLog.Warn("Session", "WTS 通知注册异常，依赖轮询兜底", "impact=lock-detect-delayed", ex);
             }
 
             Refresh(QueryLocked());

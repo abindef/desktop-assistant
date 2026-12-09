@@ -300,9 +300,10 @@ namespace DesktopAssistant.Windows
                 ex |= WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
                 SetExStyle(hwnd, ex);
             }
-            catch
+            catch (Exception ex)
             {
                 // 样式设置失败不影响绘制，最坏情况是可点击但不响应（窗口无内容交互）
+                AppLog.Warn("Snow", "悬浮窗扩展样式设置失败", "impact=window-flags", ex);
             }
         }
 
@@ -414,6 +415,7 @@ namespace DesktopAssistant.Windows
             _lastFrame = _clock.Elapsed.TotalMilliseconds;
             _renderTimer.Interval = TimeSpan.FromMilliseconds(1000.0 / Math.Clamp(_state.Fps, 15, 60));
             _renderTimer.Start();
+            AppLog.Debug("Snow", "渲染开始", $"mode={_state.Mode} density={_state.Density} fps={_state.Fps}");
         }
 
         private void StopAnimation()
@@ -421,6 +423,7 @@ namespace DesktopAssistant.Windows
             if (!_animating) return;
             _animating = false;
             _renderTimer.Stop();
+            AppLog.Debug("Snow", "渲染停止", $"flakes={_builtCount}");
         }
 
         /// <summary>
