@@ -53,6 +53,15 @@ namespace DesktopAssistant.Core
         /// <summary>进入静默窗口时记下的最后一次输入时间戳，用来判断期间是否有人操作。</summary>
         private uint _autoLockInputMark;
 
+        /// <summary>当前是否处于提醒时段内（每帧判定一次，状态变化才触发副作用）。</summary>
+        private bool _isWithinReminderWindow;
+
+        /// <summary>上次判定的时段状态，用于边沿检测。</summary>
+        private bool _lastWindowActive;
+
+        /// <summary>时段外是否由我们主动暂停了引擎（区别于用户手动暂停）。</summary>
+        private bool _windowPausedEngine;
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         /// <summary>进入提前提醒（剩余 N 秒）。</summary>
@@ -72,6 +81,9 @@ namespace DesktopAssistant.Core
 
         /// <summary>锁屏状态变化（true = 已锁屏）。遮罩据此收起与恢复。</summary>
         public event Action<bool>? SystemLockChanged;
+
+        /// <summary>提醒时段状态变化（true = 进入时段，false = 离开时段）。</summary>
+        public event Action<bool>? ReminderWindowChanged;
 
         public AppState()
         {
@@ -105,10 +117,17 @@ namespace DesktopAssistant.Core
             _ticker.Tick += OnTick;
             _ticker.Start();
 
-            _engine.Start();
+            // 提醒时段：启动时就判定，时段外不启动引擎，避免开机即倒计时却不该提醒
+            _isWithinReminderWindow = ReminderWindow.IsActive(
+                DateTime.Now, cfg.ReminderWindowEnabled, cfg.ReminderWindowStart,
+                cfg.ReminderWindowEnd, cfg.ReminderWeekdaysOnly);
+            _lastWindowActive = _isWithinReminderWindow;
+            if (_isWithinReminderWindow)
+                _engine.Start();
             _lastTick = DateTime.UtcNow;
             AppLog.Info("Timer", "计时引擎启动",
-                $"work={cfg.WorkMinutes}min break={cfg.BreakMinutes}min warn={cfg.WarnSeconds}s statsDate={cfg.Stats.Date}");
+                $"work={cfg.WorkMinutes}min break={cfg.BreakMinutes}min warn={cfg.WarnSeconds}s " +
+                $"statsDate={cfg.Stats.Date} reminderWindow={_isWithinReminderWindow}");
         }
 
         // -------------------------------------------------------- 日历
@@ -140,13 +159,17 @@ namespace DesktopAssistant.Core
         // ------------------------------------------------------ 计时循环
         private void OnTick(object? sender, EventArgs e)
         {
+            // 提醒时段：每次心跳判定，边沿处暂停/恢复计时并静默所有提醒出口。
+            // 放在引擎推进之前，保证时段外的这一帧不会弹出任何提醒。
+            EvaluateReminderWindow();
+
             foreach (var ev in _engine.Advance())
             {
                 switch (ev.Kind)
                 {
                     case TimerEventKind.Warning:
-                        // 锁屏时不打扰：人已离开，提前提醒没有意义
-                        if (!IsDoNotDisturb)
+                        // 锁屏或时段外不打扰：人已离开或非工作时间，提前提醒没有意义
+                        if (!IsDoNotDisturb && _isWithinReminderWindow)
                             WarningDue?.Invoke((int)Math.Ceiling(ev.Value));
                         break;
 
@@ -169,9 +192,9 @@ namespace DesktopAssistant.Core
             var delta = (now - _lastTick).TotalSeconds;
             _lastTick = now;
 
-            // 锁屏期间不计专注时长：人不在工位，算进去会虚增统计
+            // 锁屏或时段外不计专注时长：人不在工位/非工作时间，算进去会虚增统计
             if (_engine.Running && _engine.Phase == TimerPhase.Work && !IsDoNotDisturb
-                && delta > 0 && delta < 2)
+                && _isWithinReminderWindow && delta > 0 && delta < 2)
             {
                 _focusAccumulator += delta;
                 if (_focusAccumulator >= 1)
@@ -216,6 +239,71 @@ namespace DesktopAssistant.Core
             }
         }
 
+        // ------------------------------------------------------ 提醒时段
+        /// <summary>当前是否处于提醒时段内。</summary>
+        public bool IsWithinReminderWindow => _isWithinReminderWindow;
+
+        /// <summary>当前是否因时段外而静默（界面据此显示「时段外·已暂停」）。</summary>
+        public bool IsOutsideReminderWindow => !_isWithinReminderWindow;
+
+        /// <summary>提醒时段摘要文案，供设置页展示。</summary>
+        public string ReminderWindowSummary =>
+            $"{_store.Config.ReminderWindowStart} – {_store.Config.ReminderWindowEnd}" +
+            (_store.Config.ReminderWeekdaysOnly ? " · 工作日" : " · 每天");
+
+        /// <summary>
+        /// 每次心跳判定提醒时段：进入时段时恢复此前被我们暂停的引擎；
+        /// 离开时段时暂停引擎、撤销延后与自动锁屏，并收起遮罩（静默）。
+        /// 只认「边沿」变化，时段内每帧零开销。
+        /// </summary>
+        private void EvaluateReminderWindow()
+        {
+            var cfg = _store.Config;
+            var active = ReminderWindow.IsActive(
+                DateTime.Now, cfg.ReminderWindowEnabled, cfg.ReminderWindowStart,
+                cfg.ReminderWindowEnd, cfg.ReminderWeekdaysOnly);
+
+            if (active == _lastWindowActive) return;
+            _lastWindowActive = active;
+            _isWithinReminderWindow = active;
+
+            if (!active)
+            {
+                // 时段外：只暂停「由引擎自己运行」的计时，不覆盖用户主动暂停
+                _windowPausedEngine = _engine.Running;
+                if (_windowPausedEngine) _engine.Pause();
+
+                // 撤销延后与自动锁屏，避免时段外到点触发提醒/锁屏
+                if (_snoozeDeadline.HasValue)
+                {
+                    _snoozeDeadline = null;
+                    NotifySnooze();
+                }
+                CancelAutoLock();
+
+                AppLog.Info("ReminderWindow", "进入提醒时段外，暂停计时并静默",
+                    $"now={DateTime.Now:HH:mm} weekday={DateTime.Now.DayOfWeek}");
+            }
+            else
+            {
+                // 回到时段：仅恢复此前由时段暂停的引擎，尊重用户手动暂停
+                if (_windowPausedEngine)
+                {
+                    _engine.Start();
+                    _windowPausedEngine = false;
+                }
+                _lastTick = DateTime.UtcNow;   // 丢弃时段外的时间差，避免虚增专注
+                AppLog.Info("ReminderWindow", "进入提醒时段，恢复计时", $"now={DateTime.Now:HH:mm}");
+            }
+
+            OnPropertyChanged(nameof(IsWithinReminderWindow));
+            OnPropertyChanged(nameof(IsOutsideReminderWindow));
+            OnPropertyChanged(nameof(ReminderWindowSummary));
+            NotifyTimer();
+            SyncBreakState();
+            ReminderWindowChanged?.Invoke(active);
+        }
+
         // ------------------------------------------- 锁屏免打扰 / 自动锁屏
         /// <summary>当前是否锁屏。</summary>
         public bool IsSystemLocked => _session.IsLocked;
@@ -256,11 +344,12 @@ namespace DesktopAssistant.Core
         }
 
         /// <summary>
-        /// 唯一休息态真源。判定口径：处于休息阶段且不在锁屏免打扰。
+        /// 唯一休息态真源。判定口径：处于休息阶段、不在锁屏免打扰、且处于提醒时段内。
         /// 壁纸聚焦、休息页金句、飘雪「休息时」三者统一由此同步，
-        /// 避免各写一份 <c>Phase==Break &amp;&amp; !IsDoNotDisturb</c> 造成口径漂移。
+        /// 避免各写一份造成口径漂移。时段外视为非工作状态，不进入休息聚焦。
         /// </summary>
-        private bool EffectiveBreak => _engine.Phase == TimerPhase.Break && !IsDoNotDisturb;
+        private bool EffectiveBreak =>
+            _engine.Phase == TimerPhase.Break && !IsDoNotDisturb && _isWithinReminderWindow;
 
         private bool _lastEffectiveBreak;
 
@@ -284,13 +373,14 @@ namespace DesktopAssistant.Core
         /// </summary>
         private void HandleWorkFinished()
         {
-            if (!IsDoNotDisturb)
+            if (!IsDoNotDisturb && _isWithinReminderWindow)
             {
                 WorkFinished?.Invoke();
                 return;
             }
 
-            AppLog.Info("Break", "锁屏免打扰，静默跳过本轮休息", "source=WorkFinished");
+            AppLog.Info("Break", "免打扰或时段外，静默跳过本轮休息",
+                $"source=WorkFinished doNotDisturb={IsDoNotDisturb} inWindow={_isWithinReminderWindow}");
             _store.Config.Stats.LockSkips++;
             PersistStats();
             NotifyStats();
@@ -571,6 +661,113 @@ namespace DesktopAssistant.Core
                 SaveConfig();
                 OnPropertyChanged(nameof(WarnSeconds));
             }
+        }
+
+        /// <summary>是否启用提醒时段限制。</summary>
+        public bool ReminderWindowEnabled
+        {
+            get => _store.Config.ReminderWindowEnabled;
+            set
+            {
+                if (_store.Config.ReminderWindowEnabled == value) return;
+                _store.Config.ReminderWindowEnabled = value;
+                SaveConfig();
+                OnPropertyChanged(nameof(ReminderWindowEnabled));
+                EvaluateReminderWindow();   // 开关即时生效：本次心跳就能暂停/恢复
+            }
+        }
+
+        /// <summary>提醒时段是否仅在工作日（周一至周五）生效。</summary>
+        public bool ReminderWeekdaysOnly
+        {
+            get => _store.Config.ReminderWeekdaysOnly;
+            set
+            {
+                if (_store.Config.ReminderWeekdaysOnly == value) return;
+                _store.Config.ReminderWeekdaysOnly = value;
+                SaveConfig();
+                OnPropertyChanged(nameof(ReminderWeekdaysOnly));
+                OnPropertyChanged(nameof(ReminderWindowSummary));
+                EvaluateReminderWindow();
+            }
+        }
+
+        /// <summary>提醒时段起点（HH:mm 字符串），供设置页文本框绑定。</summary>
+        public string ReminderStartText
+        {
+            get => _store.Config.ReminderWindowStart;
+            set => SetReminderTime(start: true, value);
+        }
+
+        /// <summary>提醒时段终点（HH:mm 字符串），供设置页文本框绑定。</summary>
+        public string ReminderEndText
+        {
+            get => _store.Config.ReminderWindowEnd;
+            set => SetReminderTime(start: false, value);
+        }
+
+        public int ReminderStartHour
+        {
+            get => ReminderWindow.Parse(_store.Config.ReminderWindowStart, ReminderWindow.DefaultStart) / 60;
+            set => SetReminderPart(start: true, hour: value,
+                minute: ReminderWindow.Parse(_store.Config.ReminderWindowStart, ReminderWindow.DefaultStart) % 60);
+        }
+
+        public int ReminderStartMinute
+        {
+            get => ReminderWindow.Parse(_store.Config.ReminderWindowStart, ReminderWindow.DefaultStart) % 60;
+            set => SetReminderPart(start: true,
+                hour: ReminderWindow.Parse(_store.Config.ReminderWindowStart, ReminderWindow.DefaultStart) / 60,
+                minute: value);
+        }
+
+        public int ReminderEndHour
+        {
+            get => ReminderWindow.Parse(_store.Config.ReminderWindowEnd, ReminderWindow.DefaultEnd) / 60;
+            set => SetReminderPart(start: false, hour: value,
+                minute: ReminderWindow.Parse(_store.Config.ReminderWindowEnd, ReminderWindow.DefaultEnd) % 60);
+        }
+
+        public int ReminderEndMinute
+        {
+            get => ReminderWindow.Parse(_store.Config.ReminderWindowEnd, ReminderWindow.DefaultEnd) % 60;
+            set => SetReminderPart(start: false,
+                hour: ReminderWindow.Parse(_store.Config.ReminderWindowEnd, ReminderWindow.DefaultEnd) / 60,
+                minute: value);
+        }
+
+        private void SetReminderPart(bool start, int hour, int minute) =>
+            SetReminderTime(start, ReminderWindow.Format(Math.Clamp(hour, 0, 23) * 60 + Math.Clamp(minute, 0, 59)));
+
+        /// <summary>
+        /// 校验并写入时段时刻。非法输入回退到默认值，避免用户误填后全天静默。
+        /// </summary>
+        private void SetReminderTime(bool start, string? value)
+        {
+            var fallback = start ? ReminderWindow.DefaultStart : ReminderWindow.DefaultEnd;
+            var minutes = ReminderWindow.Parse(value, fallback);
+            var normalized = ReminderWindow.Format(minutes);
+
+            if (start)
+            {
+                if (_store.Config.ReminderWindowStart == normalized) return;
+                _store.Config.ReminderWindowStart = normalized;
+            }
+            else
+            {
+                if (_store.Config.ReminderWindowEnd == normalized) return;
+                _store.Config.ReminderWindowEnd = normalized;
+            }
+
+            SaveConfig();
+            OnPropertyChanged(nameof(ReminderStartText));
+            OnPropertyChanged(nameof(ReminderEndText));
+            OnPropertyChanged(nameof(ReminderStartHour));
+            OnPropertyChanged(nameof(ReminderStartMinute));
+            OnPropertyChanged(nameof(ReminderEndHour));
+            OnPropertyChanged(nameof(ReminderEndMinute));
+            OnPropertyChanged(nameof(ReminderWindowSummary));
+            EvaluateReminderWindow();
         }
 
         public bool Sound

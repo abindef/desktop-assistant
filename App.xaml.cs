@@ -84,6 +84,7 @@ namespace DesktopAssistant
             _state.WorkFinished += ShowOverlay;
             _state.BreakStartRequested += ShowOverlay;
             _state.BreakFinished += HideOverlay;
+            _state.ReminderWindowChanged += OnReminderWindowChanged;
             _state.SystemLockChanged += OnSystemLockChanged;
 
             // 把 WTS 会话通知挂到主窗口句柄：锁屏与解锁都能即时感知
@@ -188,8 +189,19 @@ namespace DesktopAssistant
         {
             AppLog.Info("Break", "休息结束，收起遮罩");
             _overlay?.Dismiss();
-            if (_state is { Sound: true, IsDoNotDisturb: false })
+            if (_state is { Sound: true, IsDoNotDisturb: false, IsWithinReminderWindow: true })
                 PlaySoundSafely(SystemSounds.Asterisk);
+        }
+
+        /// <summary>
+        /// 离开提醒时段：静默收起遮罩，不播放任何提示音。
+        /// 会话结束时的 toast 也由 IsDoNotDisturb 之外的时间段判定屏蔽。
+        /// </summary>
+        private void OnReminderWindowChanged(bool active)
+        {
+            if (active) return;
+            AppLog.Info("ReminderWindow", "时段外，静默收起遮罩");
+            _overlay?.Dismiss();
         }
 
         /// <summary>

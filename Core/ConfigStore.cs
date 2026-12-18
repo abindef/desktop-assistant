@@ -21,6 +21,19 @@ namespace DesktopAssistant.Core
         public int WorkMinutes { get; set; } = 45;
         public int BreakMinutes { get; set; } = 5;
         public int WarnSeconds { get; set; } = 30;
+
+        /// <summary>是否启用提醒时段限制：仅在时段内提醒，时段外静默并暂停计时。</summary>
+        public bool ReminderWindowEnabled { get; set; } = true;
+
+        /// <summary>提醒时段起点（HH:mm，24 小时制）。</summary>
+        public string ReminderWindowStart { get; set; } = "09:00";
+
+        /// <summary>提醒时段终点（HH:mm，24 小时制）。</summary>
+        public string ReminderWindowEnd { get; set; } = "17:30";
+
+        /// <summary>提醒时段是否仅在工作日（周一至周五）生效。</summary>
+        public bool ReminderWeekdaysOnly { get; set; } = true;
+
         public bool Sound { get; set; } = true;
         public bool FullScreenBreak { get; set; } = true;
         public bool AlwaysOnTop { get; set; }

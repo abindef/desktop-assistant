@@ -16,6 +16,22 @@
                 </StackPanel>
             </Border>
 
+            <!-- 时段外提示：明确告知静默原因，避免用户误以为计时故障 -->
+            <TextBlock Text="提醒时段外 · 已静默暂停计时" FontSize="11"
+                       Foreground="{StaticResource B.TextTertiary}" HorizontalAlignment="Center"
+                       Margin="0,8,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsOutsideReminderWindow}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
             <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center"
                      MaxWidth="268" MaxHeight="268" Margin="0,18,0,0">
                 <Grid Width="258" Height="258">
