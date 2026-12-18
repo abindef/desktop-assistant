@@ -168,11 +168,21 @@
                     </Style>
                 </Border.Style>
                 <StackPanel HorizontalAlignment="Center">
-                    <!-- 插画：小王子场景，随金句随机切换 -->
+                    <!-- 插画：小王子场景，随金句随机切换。
+                         改用深色场景专用透明底模板 + 径向柔光，消除原矩形底色贴片在深色卡片上的灰色补丁；
+                         亮色系插画与深色卡片自然融合，与壁纸/日历页纸卡插画视觉语言统一。 -->
                     <Border Width="184" Height="106" CornerRadius="12" ClipToBounds="True"
-                            HorizontalAlignment="Center" Background="{StaticResource B.Dark.CardInner}">
-                        <ContentControl Style="{StaticResource Ill.Host}"
-                                        Tag="{Binding BreakQuote.IllustrationKey}" />
+                            HorizontalAlignment="Center">
+                        <Grid>
+                            <Grid.Background>
+                                <RadialGradientBrush Center="0.5,0.5" RadiusX="0.55" RadiusY="0.55">
+                                    <GradientStop Color="#14283E" Offset="0" />
+                                    <GradientStop Color="#000F1929" Offset="1" />
+                                </RadialGradientBrush>
+                            </Grid.Background>
+                            <ContentControl Style="{StaticResource Ill.Host.Dark}"
+                                            Tag="{Binding BreakQuote.IllustrationKey}" />
+                        </Grid>
                     </Border>
 
                     <!-- 金句：情感主体，行高充分 -->
