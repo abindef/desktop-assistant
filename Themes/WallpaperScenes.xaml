@@ -1,0 +1,251 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ============================================================
+         壁纸左下角主题场景库：4 个场景，每天按日期确定性轮换一个。
+         统一画布 200×130、统一色板与线条语言，与 WallpaperWindow 星空融合。
+         场景键由 WallpaperThemePicker 提供；Scene.Host 按 Tag 切换模板。
+         全部为矢量（零图片缓存），与单 PNG 覆盖渲染配合，无额外存储占用。
+         ============================================================ -->
+
+    <!-- 场景专用色板（暖金为主，呼应星空星点） -->
+    <SolidColorBrush x:Key="Sc.Gold" Color="#FFFFD98A" />
+    <SolidColorBrush x:Key="Sc.GoldDeep" Color="#FFB08C3F" />
+    <SolidColorBrush x:Key="Sc.Cream" Color="#FFFFF0D8" />
+    <SolidColorBrush x:Key="Sc.Sage" Color="#FFA9B994" />
+    <SolidColorBrush x:Key="Sc.SageDeep" Color="#FF8FA07C" />
+    <SolidColorBrush x:Key="Sc.Rose" Color="#FFD98A9A" />
+    <SolidColorBrush x:Key="Sc.RoseDeep" Color="#FFC2706B" />
+    <SolidColorBrush x:Key="Sc.Fox" Color="#FFE08C5A" />
+    <SolidColorBrush x:Key="Sc.Lilac" Color="#FFD8C4E4" />
+    <SolidColorBrush x:Key="Sc.Ink" Color="#FF6B5842" />
+
+    <!-- 接地资源：与壁纸背景深色弧形地面（#101B2C）同色系的柔边阴影。
+         旧版每个场景自带金黄色椭圆"星球底座"，与背景地面在色相/明度/形状上割裂，
+         像贴上去的碟子。现改为不画独立地台，只用柔边阴影把人物压回背景地面。 -->
+    <RadialGradientBrush x:Key="Sc.Contact" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#B2070D18" Offset="0" />
+        <GradientStop Color="#00070D18" Offset="1" />
+    </RadialGradientBrush>
+    <SolidColorBrush x:Key="Sc.GroundDark" Color="#FF18283E" />
+
+    <!-- ========== 1. 守望星空（默认场景，v2.6.13 造型） ========== -->
+    <DataTemplate x:Key="Scene.Watch">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="130">
+                <!-- 光晕：中性暖白、低亮度，中心对准主体 -->
+                <Ellipse Canvas.Left="30" Canvas.Top="6" Width="140" Height="118">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="#30FFF0DC" Offset="0" />
+                            <GradientStop Color="#16FFE6C0" Offset="0.55" />
+                            <GradientStop Color="#00FFDCA0" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <!-- 接地：不画独立地台，只用柔边阴影把靴底压回背景深色地面 -->
+                <Ellipse Canvas.Left="78" Canvas.Top="109" Width="42" Height="9"
+                         Fill="{StaticResource Sc.Contact}" />
+                <!-- 小王子：靴 / 腿 / 大衣 / 翻领 / 纽扣 / 手臂 -->
+                <Path Data="M90,98 l-2,14 M108,98 l2,14" Stroke="{StaticResource Sc.Ink}" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                <Ellipse Canvas.Left="84" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="103" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M88,52 Q83,58 83,66 L83,98 Q99,102 115,98 L115,66 Q115,58 110,52 Z" Fill="{StaticResource Sc.Sage}" />
+                <Path Data="M88,52 L99,62 L110,52 Q105,49 99,54 Q93,49 88,52 Z" Fill="{StaticResource Sc.SageDeep}" />
+                <Ellipse Canvas.Left="98" Canvas.Top="70" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="98" Canvas.Top="81" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M85,62 Q78,74 83,86" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Path Data="M113,60 Q124,52 130,40" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Ellipse Canvas.Left="128" Canvas.Top="37" Width="4.6" Height="4.6" Fill="{StaticResource Sc.Cream}" />
+                <Path Data="M86,50 Q99,56 112,50 L112,57 Q99,63 86,57 Z" Fill="#FFF5C542" />
+                <Path Data="M111,53 Q126,51 135,41 Q131,54 114,59 Z" Fill="#FFEDB82E" />
+                <!-- 头：3/4 侧脸 + 五官 + 蓬松金发 -->
+                <Path Data="M88,32 Q94,24 103,26 Q111,29 111,37 L115,41 Q116,43 114,44 L111,44 Q110,50 105,52 Q96,55 91,49 Q86,42 88,32 Z" Fill="{StaticResource Sc.Cream}" />
+                <Ellipse Canvas.Left="104" Canvas.Top="35" Width="2.4" Height="3" Fill="#FF4D5A63" />
+                <Path Data="M108,46 Q110,47 112,46" Stroke="#FFC08A7A" StrokeThickness="1" StrokeStartLineCap="Round" Fill="Transparent" />
+                <Path Data="M86,38 Q82,22 93,16 Q103,11 110,17 Q116,22 114,30 Q110,26 106,28 Q102,22 98,27 Q92,22 90,31 Q88,35 86,38 Z" Fill="{StaticResource Sc.Gold}" />
+                <Path Data="M102,16 Q111,7 119,10 Q112,17 104,18 Z" Fill="{StaticResource Sc.Gold}" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- ========== 2. 小王子与玫瑰（B612 星球，守护玫瑰） ========== -->
+    <DataTemplate x:Key="Scene.Rose">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="130">
+                <!-- 光晕：略带玫瑰暖调、低亮度，中心对准主体 -->
+                <Ellipse Canvas.Left="30" Canvas.Top="6" Width="140" Height="118">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="#2AF0D8C0" Offset="0" />
+                            <GradientStop Color="#14FFE0C8" Offset="0.55" />
+                            <GradientStop Color="#00FFDCA0" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <!-- 接地：王子与玫瑰各自一小片柔边阴影，共用背景地面 -->
+                <Ellipse Canvas.Left="48" Canvas.Top="109" Width="48" Height="9"
+                         Fill="{StaticResource Sc.Contact}" />
+                <Ellipse Canvas.Left="136" Canvas.Top="107" Width="22" Height="7"
+                         Fill="{StaticResource Sc.Contact}" />
+                <!-- 小王子（略偏左，面向右侧玫瑰） -->
+                <Path Data="M64,98 l-2,14 M82,98 l2,14" Stroke="{StaticResource Sc.Ink}" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                <Ellipse Canvas.Left="58" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="77" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M62,52 Q57,58 57,66 L57,98 Q73,102 89,98 L89,66 Q89,58 84,52 Z" Fill="{StaticResource Sc.Sage}" />
+                <Path Data="M62,52 L73,62 L84,52 Q79,49 73,54 Q67,49 62,52 Z" Fill="{StaticResource Sc.SageDeep}" />
+                <Ellipse Canvas.Left="72" Canvas.Top="70" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="72" Canvas.Top="81" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M59,62 Q52,74 57,86" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Path Data="M87,60 Q96,55 100,47" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Ellipse Canvas.Left="98" Canvas.Top="44" Width="4.6" Height="4.6" Fill="{StaticResource Sc.Cream}" />
+                <Path Data="M60,50 Q73,56 86,50 L86,57 Q73,63 60,57 Z" Fill="#FFF5C542" />
+                <Path Data="M85,53 Q98,52 105,44 Q101,56 88,59 Z" Fill="#FFEDB82E" />
+                <Path Data="M62,32 Q68,24 77,26 Q85,29 85,37 L89,41 Q90,43 88,44 L85,44 Q84,50 79,52 Q70,55 65,49 Q60,42 62,32 Z" Fill="{StaticResource Sc.Cream}" />
+                <Ellipse Canvas.Left="78" Canvas.Top="35" Width="2.4" Height="3" Fill="#FF4D5A63" />
+                <Path Data="M82,46 Q84,47 86,46" Stroke="#FFC08A7A" StrokeThickness="1" StrokeStartLineCap="Round" Fill="Transparent" />
+                <Path Data="M60,38 Q56,22 67,16 Q77,11 84,17 Q90,22 88,30 Q84,26 80,28 Q76,22 72,27 Q66,22 64,31 Q62,35 60,38 Z" Fill="{StaticResource Sc.Gold}" />
+                <Path Data="M76,16 Q85,7 93,10 Q86,17 78,18 Z" Fill="{StaticResource Sc.Gold}" />
+                <!-- 玫瑰：玻璃罩 / 茎 / 叶 / 花（星球右侧） -->
+                <Path Data="M138,111 Q132,66 144,56 Q156,66 150,111" Stroke="{StaticResource Sc.Lilac}" StrokeThickness="1.2" Fill="#18FFFFFF" Opacity="0.7" />
+                <Path Data="M144,111 q-3,-33 0,-41" Stroke="{StaticResource Sc.SageDeep}" StrokeThickness="1.8" Fill="Transparent" />
+                <Path Data="M144,88 q-10,-4 -12,-11 10,0 12,11 m0,-4 q10,-4 12,-11 -10,0 -12,11" Fill="{StaticResource Sc.Sage}" />
+                <Path Data="M144,70 q-10,-9 -1,-14 9,5 1,14 m0,0 q9,-9 1,-14 -9,5 -1,14" Fill="{StaticResource Sc.RoseDeep}" />
+                <Path Data="M144,54 l3,-5 3,5" Stroke="{StaticResource Sc.Gold}" StrokeThickness="1" Fill="Transparent" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- ========== 3. 小王子与狐狸（麦田黄昏，驯养之约） ========== -->
+    <DataTemplate x:Key="Scene.Fox">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="130">
+                <!-- 光晕：中性暖白、低亮度、平滑衰减，中心对准主体而非两人之间的空白 -->
+                <Ellipse Canvas.Left="30" Canvas.Top="6" Width="140" Height="118">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="#30FFF0DC" Offset="0" />
+                            <GradientStop Color="#16FFE6C0" Offset="0.55" />
+                            <GradientStop Color="#00FFDCA0" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <!-- 接地：麦田里王子与狐狸共用背景地面，各带柔边阴影，无金色底座 -->
+                <Ellipse Canvas.Left="48" Canvas.Top="109" Width="48" Height="9"
+                         Fill="{StaticResource Sc.Contact}" />
+                <Ellipse Canvas.Left="130" Canvas.Top="104" Width="34" Height="9"
+                         Fill="{StaticResource Sc.Contact}" />
+                <!-- 麦穗：穗轴 + 交错麦粒 + 芒刺，形态明确不再像叉子 -->
+                <Path Data="M50,104 Q47,86 50,74" Stroke="{StaticResource Sc.Gold}" StrokeThickness="1" Fill="Transparent" />
+                <Path Data="M49,76 q-5,-2 -4,-7 q4,1 4,7 M51,80 q5,-2 4,-7 q-4,1 -4,7 M49,84 q-5,-2 -4,-7 q4,1 4,7 M51,88 q5,-2 4,-7 q-4,1 -4,7"
+                      Fill="{StaticResource Sc.Gold}" />
+                <Path Data="M50,74 L47,66 M50,74 L53,66" Stroke="{StaticResource Sc.Gold}" StrokeThickness="0.8" Fill="Transparent" />
+                <!-- 小王子（偏左，面向狐狸） -->
+                <Path Data="M60,98 l-2,14 M78,98 l2,14" Stroke="{StaticResource Sc.Ink}" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                <Ellipse Canvas.Left="54" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="73" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M58,52 Q53,58 53,66 L53,98 Q69,102 85,98 L85,66 Q85,58 80,52 Z" Fill="{StaticResource Sc.Sage}" />
+                <Path Data="M58,52 L69,62 L80,52 Q75,49 69,54 Q63,49 58,52 Z" Fill="{StaticResource Sc.SageDeep}" />
+                <Ellipse Canvas.Left="68" Canvas.Top="70" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="68" Canvas.Top="81" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M55,62 Q48,74 53,86" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Path Data="M83,60 Q92,56 96,48" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Ellipse Canvas.Left="94" Canvas.Top="45" Width="4.6" Height="4.6" Fill="{StaticResource Sc.Cream}" />
+                <Path Data="M56,50 Q69,56 82,50 L82,57 Q69,63 56,57 Z" Fill="#FFF5C542" />
+                <Path Data="M81,53 Q94,52 101,44 Q97,56 84,59 Z" Fill="#FFEDB82E" />
+                <Path Data="M58,32 Q64,24 73,26 Q81,29 81,37 L85,41 Q86,43 84,44 L81,44 Q80,50 75,52 Q66,55 61,49 Q56,42 58,32 Z" Fill="{StaticResource Sc.Cream}" />
+                <Ellipse Canvas.Left="74" Canvas.Top="35" Width="2.4" Height="3" Fill="#FF4D5A63" />
+                <Path Data="M78,46 Q80,47 82,46" Stroke="#FFC08A7A" StrokeThickness="1" StrokeStartLineCap="Round" Fill="Transparent" />
+                <Path Data="M56,38 Q52,22 63,16 Q73,11 80,17 Q86,22 84,30 Q80,26 76,28 Q72,22 68,27 Q62,22 60,31 Q58,35 56,38 Z" Fill="{StaticResource Sc.Gold}" />
+                <Path Data="M72,16 Q81,7 89,10 Q82,17 74,18 Z" Fill="{StaticResource Sc.Gold}" />
+                <!-- 狐狸（右侧，坐姿，面朝小王子）：连体轮廓 + 吻部 + 胸口白毛 + 白尖蓬尾 -->
+                <!-- 蓬松尾巴：从臀部卷出，白尖 -->
+                <Path Data="M152,109 Q172,111 176,84 Q178,74 168,72 Q172,84 158,90 Q153,101 152,109 Z" Fill="{StaticResource Sc.Fox}" />
+                <Path Data="M168,72 Q178,74 176,84 Q174,78 165,76 Z" Fill="{StaticResource Sc.Cream}" />
+                <!-- 身体：坐姿，胸朝左、臀坐地，与头/尾相接 -->
+                <Path Data="M140,76 Q133,84 135,108 Q137,112 155,110 Q158,90 150,78 Q145,74 140,76 Z" Fill="{StaticResource Sc.Fox}" />
+                <Path Data="M139,80 Q135,90 137,107 Q141,104 142,86 Z" Fill="{StaticResource Sc.Cream}" />
+                <!-- 头：双耳 + 吻部朝左，与身体在颈部相接 -->
+                <Path Data="M133,62 L130,50 L139,58 Q146,56 150,62 L156,52 L156,66 Q159,74 150,78 Q141,82 134,77 Q129,72 133,62 Z" Fill="{StaticResource Sc.Fox}" />
+                <Ellipse Canvas.Left="135" Canvas.Top="65" Width="2.4" Height="2.8" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M132,73 L128,72 L132,76 Z" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M131,78 Q134,80 137,78" Stroke="{StaticResource Sc.Ink}" StrokeThickness="0.9" Fill="Transparent" StrokeStartLineCap="Round" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- ========== 4. 小王子与飞行员（沙漠星空，落难的约定） ========== -->
+    <DataTemplate x:Key="Scene.Pilot">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="130">
+                <!-- 光晕：中性冷白、低亮度，中心对准主体 -->
+                <Ellipse Canvas.Left="30" Canvas.Top="6" Width="140" Height="118">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="#2AE8F0F8" Offset="0" />
+                            <GradientStop Color="#14DCE6F0" Offset="0.55" />
+                            <GradientStop Color="#00DCDCA0" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <!-- 近处沙丘：与背景深色地平线同色系（暗蓝），不再用金黄色贴片 -->
+                <Path Data="M34,110 Q70,100 100,110 T166,108 L166,130 L34,130 Z"
+                      Fill="{StaticResource Sc.GroundDark}" Opacity="0.9" />
+                <Path Data="M40,112 Q70,104 100,112 T160,110"
+                      Stroke="#12E4D2A2" StrokeThickness="1" Fill="Transparent" />
+                <!-- 接地：王子与飞行员各自一小片柔边阴影 -->
+                <Ellipse Canvas.Left="48" Canvas.Top="109" Width="48" Height="9"
+                         Fill="{StaticResource Sc.Contact}" />
+                <Ellipse Canvas.Left="114" Canvas.Top="105" Width="42" Height="8"
+                         Fill="{StaticResource Sc.Contact}" />
+                <!-- 小王子（偏左） -->
+                <Path Data="M60,98 l-2,14 M78,98 l2,14" Stroke="{StaticResource Sc.Ink}" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                <Ellipse Canvas.Left="54" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="73" Canvas.Top="110" Width="11" Height="5" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M58,52 Q53,58 53,66 L53,98 Q69,102 85,98 L85,66 Q85,58 80,52 Z" Fill="{StaticResource Sc.Sage}" />
+                <Path Data="M58,52 L69,62 L80,52 Q75,49 69,54 Q63,49 58,52 Z" Fill="{StaticResource Sc.SageDeep}" />
+                <Ellipse Canvas.Left="68" Canvas.Top="70" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Ellipse Canvas.Left="68" Canvas.Top="81" Width="2.6" Height="2.6" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M55,62 Q48,74 53,86" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Path Data="M83,60 Q92,56 96,48" Stroke="{StaticResource Sc.Sage}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" />
+                <Ellipse Canvas.Left="94" Canvas.Top="45" Width="4.6" Height="4.6" Fill="{StaticResource Sc.Cream}" />
+                <Path Data="M56,50 Q69,56 82,50 L82,57 Q69,63 56,57 Z" Fill="#FFF5C542" />
+                <Path Data="M81,53 Q94,52 101,44 Q97,56 84,59 Z" Fill="#FFEDB82E" />
+                <Path Data="M58,32 Q64,24 73,26 Q81,29 81,37 L85,41 Q86,43 84,44 L81,44 Q80,50 75,52 Q66,55 61,49 Q56,42 58,32 Z" Fill="{StaticResource Sc.Cream}" />
+                <Ellipse Canvas.Left="74" Canvas.Top="35" Width="2.4" Height="3" Fill="#FF4D5A63" />
+                <Path Data="M78,46 Q80,47 82,46" Stroke="#FFC08A7A" StrokeThickness="1" StrokeStartLineCap="Round" Fill="Transparent" />
+                <Path Data="M56,38 Q52,22 63,16 Q73,11 80,17 Q86,22 84,30 Q80,26 76,28 Q72,22 68,27 Q62,22 60,31 Q58,35 56,38 Z" Fill="{StaticResource Sc.Gold}" />
+                <Path Data="M72,16 Q81,7 89,10 Q82,17 74,18 Z" Fill="{StaticResource Sc.Gold}" />
+                <!-- 飞行员（右侧，仰卧看星）：身体 / 头 / 飞行帽 / 围巾 -->
+                <Path Data="M118,104 Q134,98 150,104 L152,108 L116,108 Z" Fill="{StaticResource Sc.SageDeep}" />
+                <Ellipse Canvas.Left="122" Canvas.Top="92" Width="15" Height="13" Fill="{StaticResource Sc.Cream}" />
+                <Path Data="M120,96 Q120,86 130,86 Q140,86 140,96 L136,92 L130,95 L126,91 Z" Fill="{StaticResource Sc.Ink}" />
+                <Path Data="M124,103 Q132,107 140,103 L140,107 Q132,111 124,107 Z" Fill="{StaticResource Sc.RoseDeep}" />
+                <Ellipse Canvas.Left="129" Canvas.Top="95" Width="2.2" Height="2.2" Fill="#FF4D5A63" />
+                <!-- 坠机残骸剪影（远景）：机身 + 机翼 + 尾翼 -->
+                <Path Data="M146,94 L170,86 L166,92 L178,93 L158,99 Z" Fill="{StaticResource Sc.SageDeep}" Opacity="0.55" />
+                <Path Data="M160,89 L156,80 L163,87 Z" Fill="{StaticResource Sc.SageDeep}" Opacity="0.45" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- ========== 主题场景宿主：按 Tag 切换 ========== -->
+    <Style x:Key="Scene.Host" TargetType="ContentControl">
+        <Setter Property="ContentTemplate" Value="{StaticResource Scene.Watch}" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="Scene.Watch">
+                <Setter Property="ContentTemplate" Value="{StaticResource Scene.Watch}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Scene.Rose">
+                <Setter Property="ContentTemplate" Value="{StaticResource Scene.Rose}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Scene.Fox">
+                <Setter Property="ContentTemplate" Value="{StaticResource Scene.Fox}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Scene.Pilot">
+                <Setter Property="ContentTemplate" Value="{StaticResource Scene.Pilot}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

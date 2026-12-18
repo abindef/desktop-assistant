@@ -195,4 +195,152 @@
         </Style.Triggers>
     </Style>
 
+    <!-- ============================================================
+         纸卡专用插画（Ill.Paper.*）：透明底 + 与米黄纸卡同色系的金/墨/玫瑰配色。
+         原 Ill.* 模板自带矩形背景（深灰/渐变天空），放在米黄纸卡上像补丁，
+         且壁纸处叠加 Opacity=0.55 会发灰发虚。此套统一为透明背景矢量，
+         线条加粗以适配小尺寸，任意分辨率由 RenderTargetBitmap 物理像素 1:1 输出，
+         无位图、无缩放失真。
+         ============================================================ -->
+    <SolidColorBrush x:Key="Ill.P.Gold" Color="#FFB8862F" />
+    <SolidColorBrush x:Key="Ill.P.GoldSoft" Color="#FFE3B14E" />
+    <SolidColorBrush x:Key="Ill.P.Rose" Color="#FFB56E69" />
+    <SolidColorBrush x:Key="Ill.P.RoseDeep" Color="#FF9E5A55" />
+    <SolidColorBrush x:Key="Ill.P.Ink" Color="#FF2B3448" />
+    <SolidColorBrush x:Key="Ill.P.Sage" Color="#FF7FA58A" />
+    <SolidColorBrush x:Key="Ill.P.Lilac" Color="#FF9B86B5" />
+
+    <!-- 纸卡 · 小王子与玫瑰 -->
+    <DataTemplate x:Key="Ill.Paper.PrinceRose" x:Shared="False">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="120">
+                <Ellipse Canvas.Left="30" Canvas.Top="86" Width="140" Height="30" Fill="{StaticResource Ill.P.Lilac}" Opacity="0.22" />
+                <Path Data="M32,96 Q100,108 168,96" Stroke="{StaticResource Ill.P.Lilac}" StrokeThickness="1.8" Fill="Transparent" />
+                <Ellipse Canvas.Left="48" Canvas.Top="40" Width="18" Height="18" Fill="{StaticResource Ill.Cream}" />
+                <Path Data="M46,38 Q48,24 57,24 Q66,24 68,38 L64,34 L61,37 L57,32 L53,37 L50,34 Z" Fill="{StaticResource Ill.P.Gold}" />
+                <Path Data="M48,58 Q57,64 66,58 L70,82 Q57,88 44,82 Z" Fill="{StaticResource Ill.P.Sage}" />
+                <Path Data="M49,63 Q57,68 65,63 L66,69 Q57,74 48,69 Z" Fill="{StaticResource Ill.P.RoseDeep}" />
+                <Path Data="M48,82 l-1,10 m19,-10 1,10" Stroke="{StaticResource Ill.P.Ink}" StrokeThickness="2.8" />
+                <Path Data="M160,100 q-4,-24 2,-40" Stroke="{StaticResource Ill.P.Sage}" StrokeThickness="2" Fill="Transparent" />
+                <Path Data="M162,60 q-12,-11 -2,-17 10,6 2,17 m0,0 q11,-11 2,-17 -10,6 -2,17" Fill="{StaticResource Ill.P.Rose}" />
+                <Path Data="M160,86 q-12,-5 -14,-13 12,-1 14,13 m0,-4 q11,-6 14,-14 -12,0 -14,14" Fill="{StaticResource Ill.P.Sage}" />
+                <Path Data="M96,42 q-6,-7 -12,0 q0,7 12,13 q12,-6 12,-13 q-6,-7 -12,0 Z" Fill="{StaticResource Ill.P.Rose}" Opacity="0.8" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- 纸卡 · 狐狸与麦田 -->
+    <DataTemplate x:Key="Ill.Paper.FoxWheat" x:Shared="False">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="120">
+                <Ellipse Canvas.Left="132" Canvas.Top="12" Width="38" Height="38" Fill="{StaticResource Ill.P.GoldSoft}" Opacity="0.35" />
+                <Ellipse Canvas.Left="140" Canvas.Top="20" Width="22" Height="22" Fill="{StaticResource Ill.P.Gold}" />
+                <Path Data="M0,94 Q50,86 100,94 T200,92 L200,120 L0,120 Z" Fill="{StaticResource Ill.P.Gold}" Opacity="0.28" />
+                <Path Data="M20,96 l0,-24 m0,12 q-7,-9 0,-14 q7,5 0,14 M52,96 l0,-28 m0,14 q-7,-9 0,-14 q7,5 0,14 M176,94 l0,-26 m0,13 q-7,-9 0,-14 q7,5 0,14"
+                      Stroke="{StaticResource Ill.P.Gold}" StrokeThickness="2" Fill="Transparent" />
+                <Path Data="M98,88 Q70,86 64,68 Q78,78 98,78 Z" Fill="{StaticResource Ill.P.Rose}" />
+                <Path Data="M64,68 Q70,78 78,73" Stroke="{StaticResource Ill.Cream}" StrokeThickness="1.6" Fill="Transparent" />
+                <Path Data="M102,74 Q88,60 102,48 Q116,60 102,74 Z" Fill="{StaticResource Ill.P.Rose}" />
+                <Path Data="M92,52 L90,36 L102,48 L114,36 L112,52 Q102,45 92,52 Z" Fill="{StaticResource Ill.P.RoseDeep}" />
+                <Ellipse Canvas.Left="96" Canvas.Top="55" Width="3.4" Height="3.4" Fill="{StaticResource Ill.P.Ink}" />
+                <Ellipse Canvas.Left="106" Canvas.Top="55" Width="3.4" Height="3.4" Fill="{StaticResource Ill.P.Ink}" />
+                <Path Data="M99,63 L103,63 L101,67 Z" Fill="{StaticResource Ill.P.Ink}" />
+                <Path Data="M103,74 l-2,11 m5,-11 2,11" Stroke="{StaticResource Ill.P.RoseDeep}" StrokeThickness="2.4" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- 纸卡 · 沙漠与水井 -->
+    <DataTemplate x:Key="Ill.Paper.DesertWell" x:Shared="False">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="120">
+                <Ellipse Canvas.Left="24" Canvas.Top="14" Width="2.6" Height="2.6" Fill="{StaticResource Ill.P.Gold}" />
+                <Ellipse Canvas.Left="64" Canvas.Top="26" Width="2.6" Height="2.6" Fill="{StaticResource Ill.P.Gold}" />
+                <Path Data="M156,20 l2.5,6 6,2.5 -6,2.5 -2.5,6 -2.5,-6 -6,-2.5 6,-2.5 Z" Fill="{StaticResource Ill.P.Gold}" />
+                <Path Data="M0,88 Q50,70 100,88 T200,84 L200,120 L0,120 Z" Fill="{StaticResource Ill.P.GoldSoft}" Opacity="0.3" />
+                <Path Data="M0,106 Q60,96 120,106 T200,102 L200,120 L0,120 Z" Fill="{StaticResource Ill.P.Gold}" Opacity="0.35" />
+                <Path Data="M78,84 L122,84 L118,108 L82,108 Z" Fill="{StaticResource Ill.P.Lilac}" Opacity="0.75" />
+                <Path Data="M76,84 q24,-15 48,0" Stroke="{StaticResource Ill.P.Ink}" StrokeThickness="2.4" Fill="Transparent" />
+                <Path Data="M100,74 L100,88" Stroke="{StaticResource Ill.P.Ink}" StrokeThickness="1.8" />
+                <Path Data="M84,98 q16,11 32,0" Stroke="{StaticResource Ill.P.Ink}" StrokeThickness="1.8" Fill="Transparent" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- 纸卡 · 四十三次日落 -->
+    <DataTemplate x:Key="Ill.Paper.Sunset" x:Shared="False">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="120">
+                <Ellipse Canvas.Left="76" Canvas.Top="40" Width="50" Height="50" Fill="{StaticResource Ill.P.Gold}" Opacity="0.9" />
+                <Path Data="M0,92 Q100,82 200,92 L200,120 L0,120 Z" Fill="{StaticResource Ill.P.Rose}" Opacity="0.5" />
+                <Path Data="M14,110 Q48,98 82,110" Stroke="{StaticResource Ill.P.Ink}" StrokeThickness="2" Fill="Transparent" />
+                <Path Data="M40,94 L40,106 M40,98 L54,98 M40,94 L52,94 M52,94 L52,98"
+                      Stroke="{StaticResource Ill.P.Ink}" StrokeThickness="2.2" Fill="Transparent" />
+                <Ellipse Canvas.Left="42" Canvas.Top="86" Width="9" Height="9" Fill="{StaticResource Ill.Cream}" />
+                <Path Data="M41,84 Q41,77 46,77 Q51,77 51,84" Fill="{StaticResource Ill.P.Gold}" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- 纸卡 · 星空与花 -->
+    <DataTemplate x:Key="Ill.Paper.StarFlower" x:Shared="False">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="120">
+                <Ellipse Canvas.Left="30" Canvas.Top="20" Width="3" Height="3" Fill="{StaticResource Ill.P.Ink}" Opacity="0.55" />
+                <Ellipse Canvas.Left="70" Canvas.Top="40" Width="2.6" Height="2.6" Fill="{StaticResource Ill.P.Ink}" Opacity="0.5" />
+                <Ellipse Canvas.Left="150" Canvas.Top="26" Width="3" Height="3" Fill="{StaticResource Ill.P.Ink}" Opacity="0.55" />
+                <Ellipse Canvas.Left="176" Canvas.Top="58" Width="2.6" Height="2.6" Fill="{StaticResource Ill.P.Ink}" Opacity="0.5" />
+                <Path Data="M100,20 l3.5,8 8,3.5 -8,3.5 -3.5,8 -3.5,-8 -8,-3.5 8,-3.5 Z" Fill="{StaticResource Ill.P.Gold}" />
+                <Path Data="M44,68 l2.6,6 6,2.6 -6,2.6 -2.6,6 -2.6,-6 -6,-2.6 6,-2.6 Z" Fill="{StaticResource Ill.P.GoldSoft}" />
+                <Path Data="M60,108 Q100,98 140,108" Stroke="{StaticResource Ill.P.Lilac}" StrokeThickness="1.8" Fill="Transparent" />
+                <Path Data="M100,106 q-2,-18 1,-27" Stroke="{StaticResource Ill.P.Sage}" StrokeThickness="2" Fill="Transparent" />
+                <Path Data="M101,80 q-8,-8 -1,-13 7,5 1,13 m0,0 q8,-8 1,-13 -7,5 -1,13" Fill="{StaticResource Ill.P.Rose}" />
+                <Path Data="M100,94 q-8,-4 -9,-9 8,1 9,9 m0,-3 q8,-4 9,-9 -8,1 -9,9" Fill="{StaticResource Ill.P.Sage}" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- 纸卡 · B612 星球 -->
+    <DataTemplate x:Key="Ill.Paper.Planet" x:Shared="False">
+        <Viewbox Stretch="Uniform">
+            <Canvas Width="200" Height="120">
+                <Ellipse Canvas.Left="24" Canvas.Top="16" Width="3" Height="3" Fill="{StaticResource Ill.P.Gold}" />
+                <Path Data="M160,24 l2.5,6 6,2.5 -6,2.5 -2.5,6 -2.5,-6 -6,-2.5 6,-2.5 Z" Fill="{StaticResource Ill.P.Gold}" />
+                <Ellipse Canvas.Left="30" Canvas.Top="72" Width="140" Height="34" Fill="{StaticResource Ill.P.Sage}" Opacity="0.28" />
+                <Path Data="M32,88 Q100,108 168,88" Stroke="{StaticResource Ill.P.Sage}" StrokeThickness="2" Fill="Transparent" />
+                <Path Data="M52,86 L62,68 L72,86 Z" Fill="{StaticResource Ill.P.Ink}" Opacity="0.7" />
+                <Path Data="M60,68 L62,62 L64,68" Stroke="{StaticResource Ill.P.Rose}" StrokeThickness="1.4" Fill="Transparent" />
+                <Path Data="M122,88 L122,62" Stroke="{StaticResource Ill.P.Ink}" StrokeThickness="2.8" />
+                <Path Data="M122,70 Q107,63 109,50 Q118,57 122,63 Q126,57 135,50 Q137,63 122,70 Z" Fill="{StaticResource Ill.P.Gold}" />
+                <Path Data="M96,88 q-2,-11 1,-16" Stroke="{StaticResource Ill.P.Sage}" StrokeThickness="1.8" Fill="Transparent" />
+                <Path Data="M97,74 q-6,-6 -1,-10 5,4 1,10 m0,0 q6,-6 1,-10 -5,4 -1,10" Fill="{StaticResource Ill.P.Rose}" />
+            </Canvas>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- 纸卡插画宿主：按 Tag 切换纸卡专用模板 -->
+    <Style x:Key="Ill.Host.Paper" TargetType="ContentControl">
+        <Setter Property="ContentTemplate" Value="{StaticResource Ill.Paper.PrinceRose}" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="Ill.PrinceRose">
+                <Setter Property="ContentTemplate" Value="{StaticResource Ill.Paper.PrinceRose}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Ill.FoxWheat">
+                <Setter Property="ContentTemplate" Value="{StaticResource Ill.Paper.FoxWheat}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Ill.DesertWell">
+                <Setter Property="ContentTemplate" Value="{StaticResource Ill.Paper.DesertWell}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Ill.Sunset">
+                <Setter Property="ContentTemplate" Value="{StaticResource Ill.Paper.Sunset}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Ill.StarFlower">
+                <Setter Property="ContentTemplate" Value="{StaticResource Ill.Paper.StarFlower}" />
+            </Trigger>
+            <Trigger Property="Tag" Value="Ill.Planet">
+                <Setter Property="ContentTemplate" Value="{StaticResource Ill.Paper.Planet}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
 </ResourceDictionary>

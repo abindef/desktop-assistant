@@ -22,6 +22,11 @@ namespace DesktopAssistant.Core
         public string TodayMark { get; init; } = "";
         /// <summary>今天角标的语义色组键（nature/sport/celebration/face/calm），由视图映射为前景色。</summary>
         public string TodayMarkTone { get; init; } = "";
+        /// <summary>
+        /// 今天角标是否显示：仅今天且非节气交节日。节气日优先展示节气文字，
+        /// 角标让位，避免两者在同一格争夺视觉位（壁纸左月历/纸卡内月历/应用日历页统一）。
+        /// </summary>
+        public bool ShowTodayMark => IsToday && !IsTermDay;
     }
 
     /// <summary>

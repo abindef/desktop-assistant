@@ -175,6 +175,32 @@
 
                     <Border Style="{StaticResource Divider}" />
 
+                    <StackPanel Margin="0,8,0,6">
+                        <TextBlock Text="星空场景" Style="{StaticResource RowTitle}" />
+                        <TextBlock Style="{StaticResource RowHint}">
+                            <Run Text="每日按日期自动换场景；也可固定一个。当前：" /><Run Text="{Binding Wallpaper.SceneName, Mode=OneWay}" />
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <RadioButton Content="每日轮换" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="WallpaperTheme" Margin="0,0,6,0"
+                                         IsChecked="{Binding Wallpaper.IsThemeAuto, Mode=TwoWay}" />
+                            <RadioButton Content="守望" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="WallpaperTheme" Margin="0,0,6,0"
+                                         IsChecked="{Binding Wallpaper.IsThemeWatch, Mode=TwoWay}" />
+                            <RadioButton Content="玫瑰" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="WallpaperTheme" Margin="0,0,6,0"
+                                         IsChecked="{Binding Wallpaper.IsThemeRose, Mode=TwoWay}" />
+                            <RadioButton Content="狐狸" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="WallpaperTheme" Margin="0,0,6,0"
+                                         IsChecked="{Binding Wallpaper.IsThemeFox, Mode=TwoWay}" />
+                            <RadioButton Content="飞行员" Style="{StaticResource Segmented.Radio}"
+                                         GroupName="WallpaperTheme"
+                                         IsChecked="{Binding Wallpaper.IsThemePilot, Mode=TwoWay}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource Divider}" />
+
                     <Grid Style="{StaticResource Row}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

@@ -126,6 +126,75 @@ namespace DesktopAssistant.Core
             set { if (value) MonthLayout = "hidden"; }
         }
 
+        // ------------------------------------------------------ 主题场景
+        /// <summary>
+        /// 壁纸左下角主题场景模式：auto / watch / rose / fox / pilot。
+        /// auto 由日期确定性派生，其余为手动锁定；切换写盘并重渲染。
+        /// </summary>
+        public string ThemeMode
+        {
+            get => WallpaperThemePicker.Normalize(_store.Config.WallpaperTheme);
+            set
+            {
+                var next = WallpaperThemePicker.Normalize(value);
+                if (ThemeMode == next) return;
+                _store.Config.WallpaperTheme = next;
+                _store.Save();
+                OnPropertyChanged(nameof(ThemeMode));
+                OnPropertyChanged(nameof(SceneKey));
+                OnPropertyChanged(nameof(SceneName));
+                OnPropertyChanged(nameof(IsThemeAuto));
+                OnPropertyChanged(nameof(IsThemeWatch));
+                OnPropertyChanged(nameof(IsThemeRose));
+                OnPropertyChanged(nameof(IsThemeFox));
+                OnPropertyChanged(nameof(IsThemePilot));
+                ContentChanged?.Invoke();
+            }
+        }
+
+        /// <summary>当前实际生效的场景资源键（供 XAML Scene.Host 绑定）。</summary>
+        public string SceneKey
+        {
+            get
+            {
+                var mode = ThemeMode;
+                var fixedKey = WallpaperThemePicker.KeyForMode(mode);
+                return string.IsNullOrEmpty(fixedKey)
+                    ? WallpaperThemePicker.ForDate(_date)
+                    : fixedKey;
+            }
+        }
+
+        /// <summary>当前场景的中文名，供设置页说明文案。</summary>
+        public string SceneName => WallpaperThemePicker.DisplayName(SceneKey);
+
+        // 单选绑定用布尔视图：设 true 即切到对应模式，避免额外 Converter
+        public bool IsThemeAuto
+        {
+            get => ThemeMode == WallpaperThemePicker.ModeAuto;
+            set { if (value) ThemeMode = WallpaperThemePicker.ModeAuto; }
+        }
+        public bool IsThemeWatch
+        {
+            get => ThemeMode == WallpaperThemePicker.ModeWatch;
+            set { if (value) ThemeMode = WallpaperThemePicker.ModeWatch; }
+        }
+        public bool IsThemeRose
+        {
+            get => ThemeMode == WallpaperThemePicker.ModeRose;
+            set { if (value) ThemeMode = WallpaperThemePicker.ModeRose; }
+        }
+        public bool IsThemeFox
+        {
+            get => ThemeMode == WallpaperThemePicker.ModeFox;
+            set { if (value) ThemeMode = WallpaperThemePicker.ModeFox; }
+        }
+        public bool IsThemePilot
+        {
+            get => ThemeMode == WallpaperThemePicker.ModePilot;
+            set { if (value) ThemeMode = WallpaperThemePicker.ModePilot; }
+        }
+
         // ------------------------------------------------------ 一键定位
         public RelayCommand PinTodayCommand { get; }
         public RelayCommand RemoveCommand { get; }
@@ -331,6 +400,8 @@ namespace DesktopAssistant.Core
             OnPropertyChanged(nameof(QuoteDisplayText));
             OnPropertyChanged(nameof(IsToday));
             OnPropertyChanged(nameof(IllustrationKey));
+            OnPropertyChanged(nameof(SceneKey));
+            OnPropertyChanged(nameof(SceneName));
             OnPropertyChanged(nameof(TermName));
             OnPropertyChanged(nameof(TermDayText));
             OnPropertyChanged(nameof(TermCountdownText));

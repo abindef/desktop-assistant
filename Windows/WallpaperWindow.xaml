@@ -76,9 +76,15 @@
             </Style.Triggers>
         </Style>
 
+        <!-- 星点：暖金黄，三级亮度。冷蓝夜空上的暖色星子是"温馨"的主要来源 -->
         <Style x:Key="W.Star" TargetType="Ellipse">
-            <Setter Property="Fill" Value="#FFE4D2A2" />
-            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="Fill" Value="#FFFFE39C" />
+            <Setter Property="Opacity" Value="0.92" />
+        </Style>
+        <!-- 亮星：更亮更暖，带柔和光晕的锚点星 -->
+        <Style x:Key="W.StarBright" TargetType="Ellipse" BasedOn="{StaticResource W.Star}">
+            <Setter Property="Fill" Value="#FFFFF2C2" />
+            <Setter Property="Opacity" Value="1" />
         </Style>
 
         <!-- 今天角标：右上角悬角装饰符号，仅今天显示。
@@ -93,7 +99,8 @@
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Visibility" Value="Collapsed" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                <!-- 节气交节日角标让位给节气文字：只显示节气，不显示趣味角标 -->
+                <DataTrigger Binding="{Binding ShowTodayMark}" Value="True">
                     <Setter Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding TodayMarkTone}" Value="nature">
@@ -189,77 +196,134 @@
     <Viewbox Stretch="Uniform">
         <Grid Width="1600" Height="900">
 
-            <!-- 渐变夜空：上方深蓝 → 中下部灰蓝，不再是纯黑 -->
+            <!-- 渐变夜空：深靛蓝 → 宝石蓝 → 暖蓝紫。提高蓝通道与明度对比，
+                 消除原先低饱和灰蓝导致的"灰蒙蒙"，整体更通透清爽 -->
             <Rectangle>
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#FF0A1424" Offset="0" />
-                        <GradientStop Color="#FF122036" Offset="0.42" />
-                        <GradientStop Color="#FF1E3048" Offset="0.74" />
-                        <GradientStop Color="#FF2A3F58" Offset="1" />
+                        <GradientStop Color="#FF071529" Offset="0" />
+                        <GradientStop Color="#FF162A4D" Offset="0.42" />
+                        <GradientStop Color="#FF30466A" Offset="0.74" />
+                        <GradientStop Color="#FF4E4C70" Offset="1" />
                     </LinearGradientBrush>
                 </Rectangle.Fill>
             </Rectangle>
 
-            <!-- 地平线附近的柔和光晕，增加层次 -->
+            <!-- 地平线附近的柔和光晕：提亮，增加通透的暮色层次 -->
             <Ellipse Width="1500" Height="420" HorizontalAlignment="Center"
-                     VerticalAlignment="Bottom" Margin="0,0,0,-200" Opacity="0.35">
+                     VerticalAlignment="Bottom" Margin="0,0,0,-200" Opacity="0.42">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-                        <GradientStop Color="#FF5A7696" Offset="0" />
-                        <GradientStop Color="#005A7696" Offset="1" />
+                        <GradientStop Color="#FF7598C0" Offset="0" />
+                        <GradientStop Color="#007598C0" Offset="1" />
                     </RadialGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
 
-            <!-- 底部深色弧形地平线：宽椭圆的顶部弧线，中间略高、两侧渐低 -->
+            <!-- 底部深色弧形地平线：宽椭圆顶部弧线，中间略高、两侧渐低。
+                 略提亮并保留足够对比，让人物与星点更清晰地"站"在地面上 -->
             <Ellipse Width="2800" Height="600" HorizontalAlignment="Center"
                      VerticalAlignment="Bottom" Margin="0,0,0,-420" IsHitTestVisible="False">
                 <Ellipse.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#FF101B2C" Offset="0" />
-                        <GradientStop Color="#FF0A1220" Offset="1" />
+                        <GradientStop Color="#FF15263E" Offset="0" />
+                        <GradientStop Color="#FF0D182B" Offset="1" />
                     </LinearGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
 
-            <!-- 稀疏星点 -->
+            <!-- 边缘模糊层：复制同一背景做高斯模糊，再叠一层半透明暗色形成暗角，
+                 用径向遮罩只让四周透出。中心保持清晰、边缘柔化虚焦，
+                 避免壁纸像硬边贴片，同时把视线收拢到主体 -->
             <Grid IsHitTestVisible="False">
-                <Grid.RowDefinitions>
-                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
-                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
-                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
-                    <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
-                    <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
-                </Grid.ColumnDefinitions>
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="1" Grid.Column="0" Width="3" Height="3"
-                         HorizontalAlignment="Left" VerticalAlignment="Top" Margin="90,50,0,0" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="0" Grid.Column="2" Width="2" Height="2"
-                         HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="2" Grid.Column="4" Width="2.5" Height="2.5"
-                         HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="1" Grid.Column="8" Width="2" Height="2"
-                         HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30,0,0" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="2" Grid.Column="9" Width="3" Height="3"
-                         HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,30" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="1" Grid.Column="10" Width="2" Height="2"
-                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,60,0" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="8" Grid.Column="1" Width="2" Height="2"
-                         HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="10" Grid.Column="3" Width="2.5" Height="2.5"
-                         HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,40" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="9" Grid.Column="8" Width="2" Height="2"
-                         HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="8" Grid.Column="10" Width="3" Height="3"
-                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,40,0" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="11" Grid.Column="6" Width="2" Height="2"
-                         HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,30" />
-                <Ellipse Style="{StaticResource W.Star}" Grid.Row="3" Grid.Column="6" Width="2" Height="2"
-                         HorizontalAlignment="Left" VerticalAlignment="Center" Margin="60,0,0,0" />
+                <Grid.OpacityMask>
+                    <RadialGradientBrush Center="0.5,0.48" RadiusX="0.76" RadiusY="0.76">
+                        <GradientStop Color="#00000000" Offset="0.42" />
+                        <GradientStop Color="#FF000000" Offset="1" />
+                    </RadialGradientBrush>
+                </Grid.OpacityMask>
+                <Grid.Effect>
+                    <BlurEffect Radius="18" />
+                </Grid.Effect>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FF071529" Offset="0" />
+                            <GradientStop Color="#FF162A4D" Offset="0.42" />
+                            <GradientStop Color="#FF30466A" Offset="0.74" />
+                            <GradientStop Color="#FF4E4C70" Offset="1" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Ellipse Width="1500" Height="420" HorizontalAlignment="Center"
+                         VerticalAlignment="Bottom" Margin="0,0,0,-200">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="#FF7598C0" Offset="0" />
+                            <GradientStop Color="#007598C0" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="2800" Height="600" HorizontalAlignment="Center"
+                         VerticalAlignment="Bottom" Margin="0,0,0,-420">
+                    <Ellipse.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FF15263E" Offset="0" />
+                            <GradientStop Color="#FF0D182B" Offset="1" />
+                        </LinearGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Rectangle Fill="#66081224" />
             </Grid>
+
+            <!-- 星空：暖黄星点，上疏下密、绕小王子聚拢；右上为纸卡区，星点避开 -->
+            <Canvas IsHitTestVisible="False">
+                <!-- 三级亮度普通星点：顶部稀疏、地平线附近渐密 -->
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="120" Canvas.Top="90" Width="2" Height="2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="410" Canvas.Top="70" Width="1.8" Height="1.8" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="760" Canvas.Top="110" Width="2.2" Height="2.2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="930" Canvas.Top="160" Width="1.6" Height="1.6" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="90" Canvas.Top="260" Width="2.4" Height="2.4" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="340" Canvas.Top="300" Width="1.8" Height="1.8" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="560" Canvas.Top="250" Width="2" Height="2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="820" Canvas.Top="330" Width="1.6" Height="1.6" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="70" Canvas.Top="470" Width="2" Height="2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="250" Canvas.Top="520" Width="1.8" Height="1.8" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="460" Canvas.Top="480" Width="2.2" Height="2.2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="700" Canvas.Top="560" Width="1.8" Height="1.8" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="900" Canvas.Top="500" Width="1.6" Height="1.6" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="110" Canvas.Top="650" Width="2" Height="2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="430" Canvas.Top="680" Width="1.8" Height="1.8" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="560" Canvas.Top="720" Width="2" Height="2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="820" Canvas.Top="690" Width="1.8" Height="1.8" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="950" Canvas.Top="760" Width="2" Height="2" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="200" Canvas.Top="590" Width="1.6" Height="1.6" />
+                <Ellipse Style="{StaticResource W.Star}" Canvas.Left="360" Canvas.Top="610" Width="2" Height="2" />
+                <!-- 亮星：更暖更亮，充当次级锚点 -->
+                <Ellipse Style="{StaticResource W.StarBright}" Canvas.Left="180" Canvas.Top="180" Width="3.2" Height="3.2" />
+                <Ellipse Style="{StaticResource W.StarBright}" Canvas.Left="520" Canvas.Top="150" Width="3" Height="3" />
+                <Ellipse Style="{StaticResource W.StarBright}" Canvas.Left="680" Canvas.Top="420" Width="3.4" Height="3.4" />
+                <Ellipse Style="{StaticResource W.StarBright}" Canvas.Left="280" Canvas.Top="430" Width="3" Height="3" />
+                <Ellipse Style="{StaticResource W.StarBright}" Canvas.Left="140" Canvas.Top="720" Width="3.2" Height="3.2" />
+                <Ellipse Style="{StaticResource W.StarBright}" Canvas.Left="500" Canvas.Top="660" Width="3" Height="3" />
+                <!-- 主星：带十字光芒的暖金锚点，最大一颗是小王子仰望的那颗 -->
+                <Path Data="M0,-15 Q1.8,-1.8 15,0 Q1.8,1.8 0,15 Q-1.8,1.8 -15,0 Q-1.8,-1.8 0,-15 Z"
+                      Fill="#FFFFF6D8" Canvas.Left="300" Canvas.Top="548" />
+                <Path Data="M0,-9 Q1.4,-1.4 9,0 Q1.4,1.4 0,9 Q-1.4,1.4 -9,0 Q-1.4,-1.4 0,-9 Z"
+                      Fill="#FFFFE9A8" Opacity="0.9" Canvas.Left="642" Canvas.Top="132" />
+                <Path Data="M0,-8 Q1.3,-1.3 8,0 Q1.3,1.3 0,8 Q-1.3,1.3 -8,0 Q-1.3,-1.3 0,-8 Z"
+                      Fill="#FFFFE9A8" Opacity="0.85" Canvas.Left="152" Canvas.Top="472" />
+
+                <!-- 主题场景：按日期确定性轮换（守望/玫瑰/狐狸/飞行员）。
+                     矢量模板在 Themes/WallpaperScenes.xaml，零图片缓存；
+                     Tag 由 Wallpaper.SceneKey 提供，同一天稳定、跨天变化。
+                     Top=632 让靴底落在背景深色地平线上（王子所在 x≈221 处地面约 y=747），
+                     场景内不再画独立金色底座，避免与背景地面割裂。 -->
+                <Canvas Canvas.Left="122" Canvas.Top="632" Width="200" Height="130" IsHitTestVisible="False">
+                    <ContentControl Style="{StaticResource Scene.Host}"
+                                    Tag="{Binding Wallpaper.SceneKey}" />
+                </Canvas>
+            </Canvas>
 
             <!-- 月历·独立卡片：left 置左（默认）/ center 居中 / card、hidden 时隐藏。
                  对齐与外边距由 MonthLayout 驱动，切换后由壁纸重渲染统一刷新。 -->
@@ -447,11 +511,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <!-- #6 插画：缩小为金句区右下角点缀，半透明垫底不干扰文字 -->
-                            <ContentControl Grid.Row="0" Width="88" Height="52" Opacity="0.55"
-                                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                            Margin="0,0,-6,0" Style="{StaticResource Ill.Host}"
-                                            Tag="{Binding Wallpaper.IllustrationKey}" />
+                            <!-- 金句：独立占据整行，不再被插画挤压 -->
                             <Grid Grid.Row="0">
                             <TextBlock x:Name="QuoteNormal" Text="{Binding Wallpaper.QuoteDisplayText}"
                                        FontFamily="{StaticResource W.Serif}" FontSize="25"
@@ -489,10 +549,28 @@
                                            Foreground="{StaticResource W.Ink}" TextAlignment="Center" />
                             </StackPanel>
                             </Grid>
-                            <!-- #6 署名：单独成行、紧贴金句下方、右对齐，与金句形成归属关系 -->
-                            <TextBlock Grid.Row="1" Text="—— 《小王子》" FontFamily="{StaticResource W.Serif}"
-                                       FontSize="13" Foreground="{StaticResource W.Muted}"
-                                       HorizontalAlignment="Right" Margin="0,10,4,0" />
+                            <!-- #6 插画 + 署名：同一视觉组、右对齐。
+                                 插画由原先「金句右下角半透明灰块」改为与署名并排的印章式点缀：
+                                 透明底矢量 + 柔和径向暖晕垫底，与米黄纸卡自然过渡，无矩形拼接感；
+                                 与署名共用基线，色彩沿用纸卡金/墨/玫瑰，和下方日历卡的金边呼应。 -->
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" Margin="0,8,4,0">
+                                <Grid Width="72" Height="44" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <Ellipse>
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                                <GradientStop Color="#18B08C3F" Offset="0" />
+                                                <GradientStop Color="#00B08C3F" Offset="1" />
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <ContentControl Style="{StaticResource Ill.Host.Paper}"
+                                                    Tag="{Binding Wallpaper.IllustrationKey}" />
+                                </Grid>
+                                <TextBlock Text="—— 《小王子》" FontFamily="{StaticResource W.Serif}"
+                                           FontSize="13" Foreground="{StaticResource W.Muted}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
                         </Grid>
 
                         <!-- #4 时间信息卡：卡内月历（card 模式）+ 节气共用一张浅底卡，形成明确分组 -->

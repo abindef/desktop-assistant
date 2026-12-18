@@ -48,6 +48,12 @@ namespace DesktopAssistant.Core
         /// </summary>
         public string WallpaperMonthLayout { get; set; } = "left";
 
+        /// <summary>
+        /// 壁纸左下角主题场景：auto（按日期确定性轮换）/ watch / rose / fox / pilot。
+        /// 非法或旧值由 WallpaperState 归一化为 auto，保证老配置平滑升级。
+        /// </summary>
+        public string WallpaperTheme { get; set; } = "auto";
+
         // ---------------------------------------------------------- 桌面飘雪
         /// <summary>
         /// 飘雪显示时机：break（休息时，默认）/ always（所有时间）/ off（关闭）。

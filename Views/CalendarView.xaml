@@ -71,8 +71,8 @@
                             <DataTrigger Binding="{Binding IsTermDay}" Value="True">
                                 <Setter TargetName="termLabel" Property="Visibility" Value="Visible" />
                             </DataTrigger>
-                            <!-- 今天：显示右上角趣味符号角标，并按语义色组上色 -->
-                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                            <!-- 今天且非节气日：显示右上角趣味符号角标，并按语义色组上色；节气日让位给节气文字 -->
+                            <DataTrigger Binding="{Binding ShowTodayMark}" Value="True">
                                 <Setter TargetName="todayMark" Property="Visibility" Value="Visible" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding TodayMarkTone}" Value="nature">
@@ -226,16 +226,29 @@
                                LineHeight="30" TextWrapping="Wrap" MinHeight="62"
                                Foreground="{StaticResource Cal.Ink}" />
 
-                    <!-- 署名 + 插画 -->
+                    <!-- 署名 + 插画：同一视觉组、共用基线。
+                         插画改用纸卡专用透明底模板 + 柔和径向暖晕，与米黄卡片自然过渡，
+                         消除原矩形底色贴片在卡片上的「灰色补丁」拼接感（与壁纸页一致）。 -->
                     <Grid Grid.Row="4" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <TextBlock Text="—— 《小王子》" FontFamily="{StaticResource Cal.Serif}"
                                    FontSize="11.5" Foreground="{StaticResource Cal.Muted}"
-                                   VerticalAlignment="Bottom" />
-
-                        <!-- 插画：按日期确定性轮换 6 幅，风格统一 -->
-                        <ContentControl Width="118" Height="70" HorizontalAlignment="Right"
-                                        Style="{StaticResource Ill.Host}"
-                                        Tag="{Binding Calendar.IllustrationKey}" />
+                                   VerticalAlignment="Center" />
+                        <Grid Grid.Column="1" Width="92" Height="56" VerticalAlignment="Center">
+                            <Ellipse>
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                        <GradientStop Color="#18B08C3F" Offset="0" />
+                                        <GradientStop Color="#00B08C3F" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <ContentControl Style="{StaticResource Ill.Host.Paper}"
+                                            Tag="{Binding Calendar.IllustrationKey}" />
+                        </Grid>
                     </Grid>
 
                     <!-- 页脚 -->

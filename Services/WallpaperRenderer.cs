@@ -12,17 +12,23 @@ namespace DesktopAssistant.Services
     /// 把日历画布离屏渲染成物理分辨率位图，设为系统桌面壁纸。
     ///
     /// DPI / 分辨率处理（本机 3840x2160 @150% => 2560x1440 DIP）：
-    /// - 先取当前用户桌面真实像素尺寸，按长边封顶 2560 得到输出像素。
+    /// - 先取当前用户桌面真实像素尺寸作为输出像素，1:1 对应屏幕物理像素，
+    ///   避免 2560 输出被 Windows 拉伸到 3840 造成文字发虚（v2.6.11 修正）。
+    ///   仅对极端分辨率/多屏拼接设 4096 长边保护上限，正常 4K 不触发。
     /// - 渲染 DPI = 96 * 输出像素 / 画布 DIP，保证 RenderTargetBitmap 的
     ///   逻辑画布与画布 DIP 尺寸一致；否则右侧纸卡会被裁掉（v2.5.5 的 bug）。
+    ///   本机输出 3840 / 画布 2560 => DPI 144，逻辑画布仍为 2560 DIP。
     /// - v2.6.0：宿主由 AllowsTransparency 分层窗口改为离屏 UserControl，
-    ///   不再是 HWND / 双缓冲位图，渲染前后无需 Show/Hide。
+    ///   不再是 HWND / 双缓冲位图，位图渲染后即可被 GC 回收，提高分辨率
+    ///   只增加渲染瞬时内存峰值，不增加常驻内存。
     /// </summary>
     public sealed class WallpaperRenderer
     {
         private readonly FrameworkElement _canvas;
         private readonly object _gate = new();
         private bool _busy;
+        // 上次成功渲染的内容指纹；内容未变时跳过重绘，避免重复生成位图。
+        private string? _lastFingerprint;
 
         public WallpaperRenderer(FrameworkElement canvas)
         {
@@ -30,10 +36,40 @@ namespace DesktopAssistant.Services
         }
 
         /// <summary>
+        /// 生成当前壁纸内容指纹。涵盖所有影响画面的状态：日期、主题场景、
+        /// 月历布局、休息聚焦、金句与插画、启用开关、桌面像素尺寸。
+        /// 任一要素变化才会触发重渲染；主题按日期派生，同一天指纹恒定。
+        /// </summary>
+        private string CurrentFingerprint(bool enabled)
+        {
+            var state = _canvas.DataContext as AppState;
+            var wp = state?.Wallpaper;
+            var w = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+            var h = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+            if (wp == null)
+                return $"{enabled}|{w}x{h}|{DateTime.Today:yyyy-MM-dd}";
+
+            return string.Join('|',
+                enabled,
+                wp.Date.ToString("yyyy-MM-dd"),
+                wp.SceneKey,
+                wp.MonthLayout,
+                wp.FocusOnBreak,
+                wp.IsBreak,
+                wp.QuoteText,
+                wp.IllustrationKey,
+                w, h);
+        }
+
+        /// <summary>
         /// 渲染日历并把结果设为系统壁纸。Enabled=false 时恢复用户原壁纸。
         /// </summary>
         public bool Refresh(bool enabled)
         {
+            // 内容指纹去重：同一内容（含同一天的日期派生主题）不重复生成位图。
+            // 放在 _busy 锁外计算，避免持有锁时做 Win32 调用；真正渲染仍在锁内串行。
+            var fingerprint = CurrentFingerprint(enabled);
+
             lock (_gate)
             {
                 if (_busy)
@@ -50,19 +86,33 @@ namespace DesktopAssistant.Services
 
                 if (!enabled)
                 {
+                    _lastFingerprint = null; // 关闭后清空，重新启用必然渲染
                     var original = ReadOriginalPath();
                     return !string.IsNullOrEmpty(original) && SystemWallpaper.Set(original);
                 }
 
-                // 首次启用时记录用户原壁纸，供关闭时恢复
-                var current = SystemWallpaper.GetCurrent();
-                if (!IsOurWallpaper(current) && !string.IsNullOrEmpty(current))
-                    SaveOriginalPath(current);
-
                 var target = SystemWallpaper.CalendarWallpaperPath;
+
+                // 指纹相同 + 目标文件仍在 + 当前系统壁纸仍是我们设置的路径 → 无需重绘。
+                // 检查当前壁纸路径可保证用户手动换壁纸后仍能恢复。
+                if (fingerprint == _lastFingerprint &&
+                    File.Exists(target) &&
+                    IsOurWallpaper(SystemWallpaper.GetCurrent()))
+                {
+                    AppLog.Debug("Wallpaper", "刷新跳过：内容指纹未变");
+                    return true;
+                }
+
+                // 首次启用时记录用户原壁纸，供关闭时恢复
+                var before = SystemWallpaper.GetCurrent();
+                if (!IsOurWallpaper(before) && !string.IsNullOrEmpty(before))
+                    SaveOriginalPath(before);
+
                 RenderToBmp(target);
                 var ok = SystemWallpaper.Set(target);
-                AppLog.Info("Wallpaper", "壁纸刷新完成", $"enabled=true applied={ok}");
+                if (ok) _lastFingerprint = fingerprint; // 仅成功时记录，失败下次重试
+                AppLog.Info("Wallpaper", "壁纸刷新完成",
+                    $"enabled=true applied={ok} scene={( _canvas.DataContext as AppState)?.Wallpaper.SceneKey}");
                 return ok;
             }
             catch (Exception ex)
@@ -92,8 +142,10 @@ namespace DesktopAssistant.Services
             var dipW = Math.Max(1.0, SystemParameters.VirtualScreenWidth);
             var dipH = Math.Max(1.0, SystemParameters.VirtualScreenHeight);
 
-            // 3) 目标输出像素：长边封顶 2560，降低 LOH 位图内存（4K 屏肉眼无差）
-            const int maxEdge = 2560;
+            // 3) 目标输出像素 = 桌面真实物理像素，1:1 贴合屏幕，避免 2560 输出被
+            //    Windows 拉伸到 3840 造成文字发虚（v2.6.11 修正）。
+            //    仅对极端分辨率/多屏拼接设 4096 长边保护上限；本机 3840 不触发。
+            const int maxEdge = 4096;
             var k = Math.Min(1.0, maxEdge / (double)Math.Max(desktopW, desktopH));
             var pxW = Math.Max(1, (int)Math.Round(desktopW * k));
             var pxH = Math.Max(1, (int)Math.Round(desktopH * k));
